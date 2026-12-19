@@ -1,5 +1,6 @@
 # Rebuilds the profile SVGs (header avatar & stats, repo galaxy, projects) from live GitHub data.
-# Runs daily, whenever profile.json or scripts/ change, and on demand from the Actions tab ("Run workflow").
+# Runs daily, whenever profile.json or scripts/ change on main, and on demand from the Actions tab ("Run workflow").
+# Only main is refreshed, so snapshot branches (v1, v2, ...) are never changed by the bot.
 name: Refresh profile visuals
 
 on:
@@ -7,6 +8,8 @@ on:
     - cron: "30 2 * * *" # every day at 02:30 UTC
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - "scripts/**"
       - "profile.json"
