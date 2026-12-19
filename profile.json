@@ -1,0 +1,70 @@
+{
+  "username": "the-avc",
+  "role": "Aspiring Software Developer",
+  "location": "India",
+  "taglines": [
+    "Running to stay a hero...",
+    "Building full-stack apps with MERN & TypeScript.",
+    "Grinding DSA on LeetCode & Codeforces.",
+    "Shipping AI agents that actually do things."
+  ],
+  "profiles": [
+    {
+      "site": "LinkedIn",
+      "handle": "aditya-vc",
+      "icon": "https://skillicons.dev/icons?i=linkedin"
+    },
+    {
+      "site": "LeetCode",
+      "handle": "the_avc",
+      "icon": "https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg"
+    },
+    {
+      "site": "Codeforces",
+      "handle": "AVC369",
+      "icon": "https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg"
+    },
+    {
+      "site": "GitHub",
+      "handle": "the-avc",
+      "icon": "https://skillicons.dev/icons?i=github"
+    }
+  ],
+  "featured_projects": [
+    {
+      "repo": "ThreatScope",
+      "description": "3D globe of Cloudflare Radar's DDoS attack data, tracing origin to target across L3 and L7.",
+      "live": "https://threat-scope-seven.vercel.app"
+    },
+    {
+      "repo": "Chatspace-mern-website-avc",
+      "description": "Real-time chat with image messages, profiles, admin uploads and built-in AI.",
+      "live": "https://chatspace-avc.vercel.app"
+    },
+    {
+      "repo": "RevRecovery-AI",
+      "description": "Agent that detects revenue at risk and runs bounded recovery workflows.",
+      "live": null
+    }
+  ],
+  "galaxy_labels": [
+    "ThreatScope",
+    "Chatspace-mern-website-avc",
+    "Blogspace-mern-website-avc",
+    "RevRecovery-AI",
+    "Panacea",
+    "Content-Intelligence-Agent"
+  ],
+  "galaxy_seconds_per_turn": 100,
+  "short_names": {
+    "Chatspace-mern-website-avc": "Chatspace",
+    "Blogspace-mern-website-avc": "Blogspace",
+    "Content-Intelligence-Agent": "Content-Intel",
+    "mern-blogging-website-avc": "mern-blogging",
+    "OneStopMovie_avc": "OneStopMovie",
+    "GPT3-react-frontend-": "GPT3-frontend",
+    "AquaGuard_AG31": "AquaGuard",
+    "LeetCode_AVC": "LeetCode_AVC",
+    "cses-extension": "cses-ext"
+  }
+}

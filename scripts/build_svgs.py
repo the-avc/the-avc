@@ -3,13 +3,17 @@
     python scripts/build_svgs.py            # fetch fresh data (uses ~20 API calls)
     python scripts/build_svgs.py --cached   # reuse cached API responses
 
-Edit the settings below (taglines, featured projects, display names) and rerun.
+All text you may want to change (role, taglines, profiles, featured projects...)
+lives in profile.json at the repo root, so you never need to edit this file.
+Numbers (repos, languages, contributions, followers) and the avatar come live
+from GitHub. The GitHub Action in .github/workflows reruns this daily.
 Without a GITHUB_TOKEN GitHub allows 60 API calls an hour; set one to raise it.
 
 Style inspired by morgan-mordata/morgan-mordata (MIT) and gitskins cards.
 """
 
 import base64
+import datetime as dt
 import io
 import json
 import math
@@ -26,40 +30,21 @@ from xml.sax.saxutils import escape
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets"
 OUT.mkdir(exist_ok=True)
-USER = "the-avc"
 TOKEN = os.environ.get("GITHUB_TOKEN")
 
-# ---- settings ------------------------------------------------------------------
-LOCATION = "India"
-TAGLINES = [
-    "Running to stay a hero...",
-    "Building full-stack apps with MERN & TypeScript.",
-    "Grinding DSA on LeetCode & Codeforces.",
-    "Shipping AI agents that actually do things.",
-]
-# short names used on the galaxy map and project list
-DISPLAY = {
-    "Chatspace-mern-website-avc": "Chatspace",
-    "Blogspace-mern-website-avc": "Blogspace",
-    "Content-Intelligence-Agent": "Content-Intel",
-    "mern-blogging-website-avc": "mern-blogging",
-    "OneStopMovie_avc": "OneStopMovie",
-    "GPT3-react-frontend-": "GPT3-frontend",
-}
-# (repo, description, live url or None) in display order
-PROJECTS = [
-    ("ThreatScope", "3D globe of Cloudflare Radar's DDoS attack data, tracing origin → target across L3 & L7.",
-     "https://threat-scope-seven.vercel.app"),
-    ("Chatspace-mern-website-avc", "Real-time MERN chat with image messages, profiles, admin uploads and built-in AI.",
-     "https://chatspace-avc.vercel.app"),
-    ("Blogspace-mern-website-avc", "Modern MERN blogging platform with a rich editor, auth and theme support.",
-     "https://blogspace-mern-website-frontend.onrender.com"),
-    ("RevRecovery-AI", "Agent that detects revenue at risk and runs bounded recovery workflows.", None),
-    ("Content-Intelligence-Agent", "Multi-agent pipeline that researches, drafts and fact-checks its own output.", None),
-    ("Panacea", "Security-first, multi-tenant platform for secured-creditor enforcement.", None),
-]
-GALAXY_LABELS = ["ThreatScope", "Chatspace-mern-website-avc", "Blogspace-mern-website-avc",
-                 "RevRecovery-AI", "Panacea", "Content-Intelligence-Agent"]
+# ---- settings: edit profile.json, not this file --------------------------------
+CFG = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
+USER = CFG["username"]
+ROLE = CFG.get("role", "")
+LOCATION = CFG.get("location", "")
+TAGLINES = CFG.get("taglines", [])
+PROFILES = CFG.get("profiles", [])
+DISPLAY = CFG.get("short_names", {})
+PROJECTS = [(p["repo"], p["description"], p.get("live")) for p in CFG.get("featured_projects", [])]
+GALAXY_SECONDS = CFG.get("galaxy_seconds_per_turn", 100)
+GALAXY_LABELS = CFG.get("galaxy_labels", [])
+SITE_COLORS = {"LinkedIn": "#4a9eff", "LeetCode": "#ffa116", "Codeforces": "#4f9cf9", "GitHub": "#e6edf3",
+               "X": "#e6edf3", "Twitter": "#1d9bf0", "Email": "#8DA2FF", "Portfolio": "#8DA2FF"}
 
 LANG_COLORS = {  # GitHub linguist colours, brightened slightly for dark backgrounds
     "Jupyter Notebook": "#f37726", "TypeScript": "#4f8fe6", "JavaScript": "#f1e05a", "HTML": "#e34c26",
@@ -115,7 +100,15 @@ def collect():
     page = get(f"https://github.com/users/{USER}/contributions", raw=True)
     total = sum(int(n) for n in re.findall(r">(\d+) contributions? on ", page))
     avatar = fetch(user["avatar_url"] + "&s=460", binary=True)
-    return dict(user=user, repos=repos, langs=langs, contributions=total, avatar=avatar)
+    icons = {}
+    for prof in PROFILES:
+        if prof.get("icon"):
+            try:
+                svg_text = get(prof["icon"], raw=True)
+                icons[prof["site"]] = "data:image/svg+xml;base64," + base64.b64encode(svg_text.encode()).decode()
+            except (urllib.error.URLError, OSError):
+                print(f"! could not fetch the {prof['site']} icon; using a dot instead")
+    return dict(user=user, repos=repos, langs=langs, per_repo=per_repo, contributions=total, avatar=avatar, icons=icons)
 
 
 def write(name, svg):
@@ -169,8 +162,20 @@ def header(data):
     W, H = 1200, 560
     cx, cy, R = 900, 248, 186
     user, repos, langs = data["user"], data["repos"], data["langs"]
-    top3 = " / ".join(n for n, _ in langs.most_common(3))
-    stats = [("REPOSITORIES", len(repos)), ("STARS", sum(r["stargazers_count"] for r in repos)),
+    pills, px = [], 70
+    for i, prof in enumerate(PROFILES):
+        site, handle = prof["site"], prof["handle"]
+        w = len(site) * 7.4 + len(handle) * 7.4 + 40
+        col = SITE_COLORS.get(site, PERI)
+        pills.append(
+            f'<g class="fade" style="animation-delay:{2.0 + i * .12:.2f}s">'
+            f'<rect x="{px}" y="370" width="{w:.0f}" height="26" rx="13" fill="#11163a" stroke="#2e3778"/>'
+            + (f'<image href="{data["icons"][site]}" x="{px + 5}" y="374" width="18" height="18"/>' if site in data["icons"]
+               else f'<circle cx="{px + 14}" cy="383" r="3.5" fill="{col}"/>') +
+            f'<text x="{px + 29}" y="387.5" class="pill"><tspan fill="{col}" font-weight="700">{escape(site)}</tspan>'
+            f'<tspan fill="#c9d0f5"> {escape(handle)}</tspan></text></g>')
+        px += w + 10
+    stats = [("REPOSITORIES", len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
            "".join(f'<path d="M0 {y}H{W}" />' for y in range(0, H, 40))
@@ -206,8 +211,8 @@ def header(data):
     .tag {{ font-family: {MONO}; font-size: 11px; letter-spacing: 3px; fill: #5f6a9a; }}
     .hello {{ font-family: {MONO}; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
     .name {{ font-family: {PIXEL}; font-size: 60px; font-weight: 700; }}
-    .langs {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
-    .loc {{ font-family: {MONO}; font-size: 12px; fill: #8a94c4; letter-spacing: 1px; }}
+    .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
+    .pill {{ font-family: {MONO}; font-size: 11.5px; }}
     .lab {{ font-family: {MONO}; font-size: 10px; letter-spacing: 3px; fill: #6f79a8; }}
     .val {{ font-family: {SANS}; font-size: 30px; font-weight: 700; fill: #fff; }}
     .fade {{ opacity: 0; animation: fade .9s ease-out forwards; }}
@@ -250,8 +255,8 @@ def header(data):
       <text x="72" y="304" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
       <text x="70" y="302" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
     </g>
-    <text x="70" y="352" class="langs fade" style="animation-delay:1.7s">{escape(top3)}</text>
-    <text x="70" y="378" class="loc fade" style="animation-delay:1.9s">{escape(LOCATION)} · Aspiring Software Developer</text>
+    <text x="70" y="348" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
+    {"".join(pills)}
 
     <path d="M70 440H{W - 70}" stroke="#232a55"/>
     {stat_svg}
@@ -264,65 +269,108 @@ def header(data):
 # ----------------------------------------------------------------------------- repo galaxy
 def galaxy(data):
     W, H = 1000, 440
-    cx, cy = 640, 220
-    repos, langs = data["repos"], data["langs"]
+    cx, cy = 655, 222
+    repos, langs, per_repo = data["repos"], data["langs"], data["per_repo"]
     total = sum(langs.values()) or 1
     arms = [(n, b / total) for n, b in langs.most_common() if b / total >= 0.01][:5]
     rng = random.Random(7)
-    tilt, squash, turns, R = -0.35, 0.46, 2.6, 310
+    tilt, squash, turns, R = -20.0, 0.46, 2.6, 285
+    ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
 
-    def project(r, th):
-        x, y = r * math.cos(th), r * math.sin(th)
-        x, y = x * math.cos(tilt) - y * math.sin(tilt), x * math.sin(tilt) + y * math.cos(tilt)
-        return cx + x, cy + y * squash
+    def screen(r, th):
+        """Galaxy-plane polar point -> screen point (same maths as the plane group's transform)."""
+        X, Y = r * math.cos(th), r * math.sin(th) * squash
+        return cx + X * ct - Y * st, cy + X * st + Y * ct
 
-    def arm_point(k, t, jitter=0.0):
-        base = 2 * math.pi * k / len(arms)
-        r = 26 + t * R
-        th = base + t * turns + rng.uniform(-jitter, jitter)
-        return project(r + rng.uniform(-jitter, jitter) * 40, th)
-
+    # dust: drawn in the galaxy plane and spun as one group
     dust = []
     for k, (lang, share) in enumerate(arms):
         col = LANG_COLORS.get(lang, PERI)
-        n = int(60 + 340 * share ** 0.6)
-        for _ in range(n):
+        base = 2 * math.pi * k / len(arms)
+        for _ in range(int(70 + 360 * share ** 0.6)):
             t = rng.random() ** 0.85
-            x, y = arm_point(k, t, 0.10 + 0.08 * t)
-            r = rng.choice([0.7, 0.9, 1.1, 1.4, 1.8])
-            tw = (f'<animate attributeName="opacity" values="{.9};.15;{.9}" dur="{rng.uniform(2.5, 6):.1f}s" '
-                  f'begin="{rng.uniform(0, 5):.1f}s" repeatCount="indefinite"/>') if rng.random() < .18 else ""
-            dust.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" opacity="{rng.uniform(.35, .95):.2f}">{tw}</circle>')
+            j = 0.10 + 0.08 * t
+            r = 24 + t * R + rng.uniform(-j, j) * 40
+            th = base + t * turns + rng.uniform(-j, j)
+            tw = (f'<animate attributeName="opacity" values=".9;.15;.9" dur="{rng.uniform(2.5, 6):.1f}s" '
+                  f'begin="{rng.uniform(0, 5):.1f}s" repeatCount="indefinite"/>') if rng.random() < .15 else ""
+            dust.append(f'<circle cx="{r * math.cos(th):.1f}" cy="{r * math.sin(th):.1f}" r="{rng.choice([0.9, 1.2, 1.6, 2.1])}" '
+                        f'fill="{col}" opacity="{rng.uniform(.35, .95):.2f}">{tw}</circle>')
 
-    # every repository is a star on its language's arm, sized by stargazers
+    # repositories: stars on their language's arm, sized by code, orbiting with the dust
     arm_of = {lang: k for k, (lang, _) in enumerate(arms)}
     by_arm = {}
-    for r in sorted(repos, key=lambda r: (-r["stargazers_count"], r["name"])):
+    for r in sorted(repos, key=lambda r: -sum(per_repo.get(r["name"], {}).values())):
         by_arm.setdefault(arm_of.get(r["language"], len(arms) - 1), []).append(r)
-    repo_stars, labels = [], []
+    css, bodies, tags = [], [], []
+    steps = 72
     for k, rs in by_arm.items():
+        base = 2 * math.pi * k / len(arms)
         for i, r in enumerate(rs):
-            t = 0.22 + 0.7 * (i + 0.5) / len(rs)
-            base = 2 * math.pi * k / len(arms)
-            x, y = project(26 + t * R, base + t * turns)
+            t = 0.26 + 0.72 * (i + 0.5) / len(rs)
+            rad, th0 = 24 + t * R, base + t * turns
+            code = sum(per_repo.get(r["name"], {}).values())
+            size = 2.6 + 1.5 * math.log10(code / 1000 + 1)
             col = LANG_COLORS.get(r["language"], PERI)
-            size = 3.2 + 3.2 * math.sqrt(r["stargazers_count"])
-            repo_stars.append(
-                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size * 2.6:.1f}" fill="{col}" opacity="0.16">'
-                f'<animate attributeName="r" values="{size * 2.2:.1f};{size * 3.2:.1f};{size * 2.2:.1f}" dur="{3 + i % 3}s" repeatCount="indefinite"/></circle>'
-                f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{size:.1f}" fill="{col}" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>')
-            if r["name"] in GALAXY_LABELS:
-                left = x < cx
-                tx = x - size - 8 if left else x + size + 8
-                labels.append(
-                    f'<text x="{tx:.1f}" y="{y + 4:.1f}" text-anchor="{"end" if left else "start"}" class="lbl">'
-                    f'{escape(short(r["name"]))} <tspan class="st">★ {r["stargazers_count"]}</tspan></text>')
+            cls = f"o{len(bodies)}"
+            path = [screen(rad, th0 + 2 * math.pi * s / steps) for s in range(steps + 1)]
+            frames = " ".join(f"{100 * s / steps:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}"
+                              for s, (x, y) in enumerate(path))
+            css.append(f"@keyframes {cls}{{{frames}}} .{cls}{{animation:{cls} {GALAXY_SECONDS}s linear infinite}}")
+            bodies.append(
+                f'<g class="{cls}"><circle r="{size * 2.4:.1f}" fill="{col}" opacity="0.18"/>'
+                f'<circle r="{size:.1f}" fill="{col}" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></g>')
 
-    stars_total = sum(r["stargazers_count"] for r in repos)
+            name = short(r["name"])
+            major = r["name"] in GALAXY_LABELS
+            fs, cw_ = (12, 7.0) if major else (10.5, 6.1)
+            tags.append(dict(name=name, major=major, fs=fs, w=len(name) * cw_ + 14, h=20 if major else 17,
+                             size=size, col=col, path=path))
+
+    # name tags: placed frame by frame so they never overlap. Featured repos pick first; every tag
+    # tries spots around its dot (outward side first) and briefly fades out if none is free.
+    tags.sort(key=lambda g: (not g["major"], -g["size"]))
+    frames_of = [[] for _ in tags]
+    dots = [g["path"] for g in tags]
+    for s in range(steps + 1):
+        boxes = [(x - 5, y - 5, x + 5, y + 5) for p in dots for x, y in [p[s]]]  # keep dots themselves visible
+        for gi, g in enumerate(tags):
+            x, y = g["path"][s]
+            w, h, gap = g["w"], g["h"], g["size"] + 6
+            sides = (1, -1) if x >= cx else (-1, 1)
+            spot = None
+            for dy in (-h / 2, -h - 4, 4, -h - 20, 20):
+                for side in sides:
+                    bx = x + gap if side > 0 else x - gap - w
+                    b = (bx, y + dy, bx + w, y + dy + h)
+                    if b[0] < 340 or b[2] > W - 8 or b[1] < 6 or b[3] > H - 30:
+                        continue
+                    if all(b[2] + 3 < o[0] or o[2] + 3 < b[0] or b[3] + 2 < o[1] or o[3] + 2 < b[1] for o in boxes):
+                        spot = b
+                        break
+                if spot:
+                    break
+            if spot:
+                boxes.append(spot)
+                frames_of[gi].append(f"{100 * s / steps:.2f}%{{transform:translate({spot[0]:.1f}px,{spot[1]:.1f}px);opacity:1}}")
+            else:
+                last = frames_of[gi][-1] if frames_of[gi] else None
+                pos = re.search(r"translate\(([^)]*)\)", last).group(1) if last else f"{x:.1f}px,{y:.1f}px"
+                frames_of[gi].append(f"{100 * s / steps:.2f}%{{transform:translate({pos});opacity:0}}")
+    tag_svg = []
+    for gi, g in enumerate(tags):
+        tcls = f"t{gi}"
+        css.append(f"@keyframes {tcls}{{{' '.join(frames_of[gi])}}} .{tcls}{{animation:{tcls} {GALAXY_SECONDS}s linear infinite}}")
+        tag_svg.append(
+            f'<g class="{tcls}"><rect width="{g["w"]:.1f}" height="{g["h"]}" rx="{g["h"] / 2:.1f}" fill="#070a1f" '
+            f'fill-opacity="{.92 if g["major"] else .8}" stroke="{g["col"]}" stroke-opacity="{.85 if g["major"] else .5}"/>'
+            f'<text x="7" y="{g["h"] / 2 + g["fs"] * .36:.1f}" class="{"lbl" if g["major"] else "lbl2"}">{escape(g["name"])}</text></g>')
+    tags = tag_svg
+
     legend = "".join(
-        f'<circle cx="40" cy="{290 + i * 24}" r="5" fill="{LANG_COLORS.get(n, PERI)}"/>'
-        f'<text x="56" y="{294 + i * 24}" class="leg">{escape(n)}</text>'
-        f'<text x="290" y="{294 + i * 24}" text-anchor="end" class="pct">{max(1, round(s * 100))}%</text>'
+        f'<circle cx="40" cy="{282 + i * 24}" r="5" fill="{LANG_COLORS.get(n, PERI)}"/>'
+        f'<text x="56" y="{286 + i * 24}" class="leg">{escape(n)}</text>'
+        f'<text x="290" y="{286 + i * 24}" text-anchor="end" class="pct">{max(1, round(s * 100))}%</text>'
         for i, (n, s) in enumerate(arms))
 
     write("galaxy.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%">
@@ -335,6 +383,8 @@ def galaxy(data):
     <radialGradient id="neb" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#3a3f9a" stop-opacity=".35"/><stop offset="100%" stop-color="#0b1026" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#0b1026"/><stop offset=".85" stop-color="#0b1026" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#0b1026" stop-opacity="0"/></linearGradient>
     <clipPath id="card"><rect width="{W}" height="{H}" rx="18"/></clipPath>
   </defs>
   <style>
@@ -344,29 +394,31 @@ def galaxy(data):
     .note {{ font-family: {SANS}; font-size: 11.5px; fill: #8a94c4; }}
     .leg {{ font-family: {SANS}; font-size: 13px; font-weight: 600; fill: #e8ecff; }}
     .pct {{ font-family: {MONO}; font-size: 11px; fill: #a9b6ff; }}
-    .lbl {{ font-family: {SANS}; font-size: 12px; font-weight: 700; fill: #f1f4ff; paint-order: stroke; stroke: #05071a; stroke-width: 3px; }}
-    .st {{ fill: #a9b6ff; font-weight: 500; }}
+    .lbl {{ font-family: {MONO}; font-size: 12px; font-weight: 700; fill: #ffffff; }}
+    .lbl2 {{ font-family: {MONO}; font-size: 10.5px; font-weight: 500; fill: #c9d0f5; }}
+    .spin {{ transform-origin: 0 0; animation: spin {GALAXY_SECONDS}s linear infinite; }}
+    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
     .breath {{ transform-origin: {cx}px {cy}px; animation: b 6s ease-in-out infinite; }}
-    @keyframes b {{ 50% {{ transform: scale(1.08); opacity: .8; }} }}
-    .drift {{ transform-origin: {cx}px {cy}px; animation: d 18s ease-in-out infinite; }}
-    @keyframes d {{ 50% {{ transform: rotate(2.5deg) scale(1.015); }} }}
+    @keyframes b {{ 50% {{ transform: scale(1.1); opacity: .8; }} }}
+    {" ".join(css)}
   </style>
   <g clip-path="url(#card)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
     {stars_bg(rng, W, H, 80)}
-    <ellipse cx="{cx}" cy="{cy}" rx="330" ry="170" fill="url(#neb)" transform="rotate({math.degrees(tilt):.1f} {cx} {cy})"/>
-    <g class="drift">{"".join(dust)}</g>
-    <g class="breath"><ellipse cx="{cx}" cy="{cy}" rx="58" ry="30" fill="url(#core)" transform="rotate({math.degrees(tilt):.1f} {cx} {cy})"/>
+    <ellipse cx="{cx}" cy="{cy}" rx="320" ry="160" fill="url(#neb)" transform="rotate({tilt} {cx} {cy})"/>
+    <g transform="translate({cx} {cy}) rotate({tilt}) scale(1 {squash})"><g class="spin">{"".join(dust)}</g></g>
+    <g class="breath"><ellipse cx="{cx}" cy="{cy}" rx="56" ry="28" fill="url(#core)" transform="rotate({tilt} {cx} {cy})"/>
       <circle cx="{cx}" cy="{cy}" r="5" fill="#fff"/></g>
-    {"".join(repo_stars)}
-    {"".join(labels)}
+    {"".join(bodies)}
+    {"".join(tags)}
 
+    <rect width="330" height="{H}" fill="url(#fade)"/>
     <text x="34" y="62" class="k">REPO GALAXY</text>
     <text x="34" y="100" class="h">@{USER}</text>
-    <text x="34" y="126" class="sub">{stars_total} {"star" if stars_total == 1 else "stars"} · {len(repos)} repositories</text>
-    <text x="34" y="150" class="note">Each star is a repository, sized by its stars.</text>
-    <text x="34" y="150" dy="18" class="note">Each arm is a language, sized by its code.</text>
-    <text x="34" y="262" class="k">ARMS</text>
+    <text x="34" y="126" class="sub">{len(repos)} repositories · {len(langs)} languages</text>
+    <text x="34" y="150" class="note">Each star is a repository, sized by its code.</text>
+    <text x="34" y="168" class="note">Each arm is a language, sized by its share.</text>
+    <text x="34" y="254" class="k">ARMS</text>
     {legend}
     <text x="{W - 20}" y="{H - 16}" text-anchor="end" class="note">click to explore repositories ↗</text>
   </g>
@@ -376,67 +428,112 @@ def galaxy(data):
 
 
 # ----------------------------------------------------------------------------- projects.list
+def ago(iso):
+    days = (dt.date.today() - dt.date.fromisoformat(iso[:10])).days
+    if days < 1:
+        return "today"
+    if days < 14:
+        return f"{days}d ago"
+    if days < 60:
+        return f"{days // 7}w ago"
+    return f"{days // 30}mo ago"
+
+
+def wrap(text, width, lines):
+    words, out, cur = text.split(), [], ""
+    for w in words:
+        if len(cur) + len(w) + (1 if cur else 0) <= width:
+            cur = f"{cur} {w}".strip()
+        else:
+            out.append(cur)
+            cur = w
+    out.append(cur)
+    if len(out) > lines:
+        out = out[:lines]
+        out[-1] = out[-1][: width - 1].rstrip() + "…"
+    return out
+
+
 def projects(data):
     by_name = {r["name"]: r for r in data["repos"]}
-    rows = [(by_name[n], d, live) for n, d, live in PROJECTS if n in by_name]
-    W, top, rh = 1000, 96, 74
-    H = top + len(rows) * rh + 26
-    out = []
+    rows = [(by_name[n], d, live) for n, d, live in PROJECTS if n in by_name][:3]
+    W, pad, gap, top, ch = 1000, 36, 20, 92, 176
+    cw = (W - 2 * pad - gap * (len(rows) - 1)) / max(1, len(rows))
+    H = top + ch + 34
+    cards = []
     for i, (r, desc, live) in enumerate(rows):
-        y = top + i * rh
+        x, y = pad + i * (cw + gap), top
+        code = data["per_repo"].get(r["name"], {})
+        share = round(100 * max(code.values()) / sum(code.values())) if code else 100
         col = LANG_COLORS.get(r["language"], PERI)
-        lang = r["language"] or "—"
-        tag = (f'<circle cx="{W - 112}" cy="{y + 25}" r="3.5" fill="#4ade80"><animate attributeName="opacity" values="1;.25;1" '
-               f'dur="1.6s" repeatCount="indefinite"/></circle><text x="{W - 102}" y="{y + 29}" class="live">LIVE</text>'
-               if live else f'<text x="{W - 102}" y="{y + 29}" class="code">SOURCE</text>')
-        out.append(f'''<g class="row" style="animation-delay:{.25 + i * .12:.2f}s">
-      <text x="40" y="{y + 30}" class="idx">{i + 1:02d}</text>
-      <text x="84" y="{y + 30}" class="title">{escape(short(r["name"]))}</text>
-      <text x="84" y="{y + 52}" class="desc">{escape(desc)}</text>
-      <circle cx="{W - 300}" cy="{y + 25}" r="5" fill="{col}"/>
-      <text x="{W - 288}" y="{y + 29}" class="meta">{escape(lang)}</text>
-      <text x="{W - 170}" y="{y + 29}" class="meta">★ {r["stargazers_count"]}</text>
-      {tag}
-      {"" if i == len(rows) - 1 else f'<path d="M40 {y + rh - 6}H{W - 40}" stroke="#2a2f63" stroke-dasharray="3 5"/>'}
+        circ = 2 * math.pi * 26
+        full = r["name"] if len(r["name"]) <= 38 else r["name"][:37] + "…"
+        title = short(r["name"])
+        lines = wrap(desc, 31, 2)
+        lang = r["language"] or "Code"
+        pill_w = len(lang) * 6.4 + 22
+        status = ('<circle class="pulse" cx="{0}" cy="{1}" r="4" fill="#3fb950"/>'.format(x + cw - 18, y + 15) if live
+                  else '<circle cx="{0}" cy="{1}" r="4" fill="{2}"/>'.format(x + cw - 18, y + 15, PERI))
+        cards.append(f'''<g class="card" style="animation-delay:{.2 + i * .15:.2f}s">
+      <rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="{ch}" rx="12" fill="#0b0e26" fill-opacity=".82" stroke="#4b52a8" stroke-opacity=".75"/>
+      <path d="M{x:.1f} {y + 30}H{x + cw:.1f}" stroke="#4b52a8" stroke-opacity=".6"/>
+      <text x="{x + 16:.1f}" y="{y + 19}" class="tab">• {escape(full)}</text>
+      {status}
+      <text x="{x + 16:.1f}" y="{y + 60}" class="title">{escape(title)}<tspan class="cur"> _</tspan></text>
+      {"".join(f'<text x="{x + 16:.1f}" y="{y + 82 + j * 17}" class="desc">{escape(l)}</text>' for j, l in enumerate(lines))}
+      <circle cx="{x + cw - 46:.1f}" cy="{y + 92}" r="26" fill="none" stroke="#252a5c" stroke-width="7"/>
+      <circle class="ring" cx="{x + cw - 46:.1f}" cy="{y + 92}" r="26" fill="none" stroke="{col}" stroke-width="7"
+        stroke-dasharray="{circ * share / 100:.1f} {circ:.1f}" transform="rotate(-90 {x + cw - 46:.1f} {y + 92})"/>
+      <text x="{x + cw - 46:.1f}" y="{y + 96}" text-anchor="middle" class="pct">{share}%</text>
+      <rect x="{x + 16:.1f}" y="{y + 118}" width="{pill_w:.1f}" height="20" rx="10" fill="#1a1f4d" stroke="#4b52a8"/>
+      <text x="{x + 16 + pill_w / 2:.1f}" y="{y + 132}" text-anchor="middle" class="pill">{escape(lang)}</text>
+      <text x="{x + 16:.1f}" y="{y + 160}" class="meta">updated {ago(r["pushed_at"])}</text>
+      <text x="{x + cw - 16:.1f}" y="{y + 160}" text-anchor="end" class="{"live" if live else "code"}">{"● LIVE" if live else "SOURCE"}</text>
     </g>''')
 
     write("projects.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0e26"/><stop offset="1" stop-color="#090a1c"/></linearGradient>
-    <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7c3aed" stop-opacity=".38"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7c3aed" stop-opacity=".40"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
     <radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#db2777" stop-opacity=".25"/><stop offset="1" stop-color="#db2777" stop-opacity="0"/></radialGradient>
-    <radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3b82f6" stop-opacity=".22"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
-    <clipPath id="card"><rect width="{W}" height="{H}" rx="18"/></clipPath>
+    <radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#14b8a6" stop-opacity=".22"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
+    <clipPath id="panel"><rect width="{W}" height="{H}" rx="18"/></clipPath>
   </defs>
   <style>
-    .k {{ font-family: {MONO}; font-size: 12px; letter-spacing: 3px; fill: {PERI}; font-weight: 700; }}
-    .cmd {{ font-family: {MONO}; font-size: 12px; fill: #7c86b8; }}
-    .idx {{ font-family: {MONO}; font-size: 13px; fill: #5b6499; }}
-    .title {{ font-family: {SANS}; font-size: 20px; font-weight: 800; fill: #fff; }}
-    .desc {{ font-family: {SANS}; font-size: 13.5px; fill: #a3acd6; }}
-    .meta {{ font-family: {MONO}; font-size: 12.5px; fill: #c9d0f5; }}
-    .live {{ font-family: {MONO}; font-size: 11px; font-weight: 700; letter-spacing: 2px; fill: #4ade80; }}
-    .code {{ font-family: {MONO}; font-size: 11px; font-weight: 700; letter-spacing: 2px; fill: {PERI}; }}
-    .row {{ opacity: 0; animation: in .7s ease-out forwards; }}
-    @keyframes in {{ from {{ opacity: 0; transform: translateX(-10px); }} to {{ opacity: 1; transform: none; }} }}
-    .a {{ animation: a 16s ease-in-out infinite; }}
-    .b {{ animation: a 22s ease-in-out infinite reverse; }}
-    @keyframes a {{ 50% {{ transform: translate(60px, 30px); }} }}
-    .cur {{ animation: blink 1s steps(1) infinite; }}
+    .k {{ font-family: {MONO}; font-size: 12px; letter-spacing: 3px; fill: {PERI}; }}
+    .cmd {{ font-family: {MONO}; font-size: 12px; fill: #8a94c4; }}
+    .tab {{ font-family: {MONO}; font-size: 10.5px; fill: #a9b6ff; }}
+    .title {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #fff; }}
+    .desc {{ font-family: {MONO}; font-size: 11px; fill: #a3acd6; }}
+    .pct {{ font-family: {MONO}; font-size: 11px; font-weight: 700; fill: #fff; }}
+    .pill {{ font-family: {MONO}; font-size: 10px; fill: #c9d0f5; }}
+    .meta {{ font-family: {MONO}; font-size: 11px; fill: #8a94c4; }}
+    .live {{ font-family: {MONO}; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; fill: #3fb950; }}
+    .code {{ font-family: {MONO}; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; fill: {PERI}; }}
+    .card {{ opacity: 0; animation: in .8s ease-out forwards; }}
+    @keyframes in {{ from {{ opacity: 0; transform: translateY(10px); }} to {{ opacity: 1; transform: none; }} }}
+    .ring {{ animation: ring 1.6s .5s ease-out both; }}
+    @keyframes ring {{ from {{ stroke-dasharray: 0 200; }} }}
+    .cur {{ fill: {PERI}; animation: blink 1s steps(1) infinite; }}
     @keyframes blink {{ 50% {{ opacity: 0; }} }}
+    .pulse {{ animation: p 1.6s ease-in-out infinite; }}
+    @keyframes p {{ 50% {{ opacity: .3; }} }}
+    .a {{ animation: drift 16s ease-in-out infinite; }}
+    .b {{ animation: drift 22s ease-in-out infinite reverse; }}
+    @keyframes drift {{ 50% {{ transform: translate(60px, 24px); }} }}
   </style>
-  <g clip-path="url(#card)">
+  <g clip-path="url(#panel)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
-    <ellipse class="a" cx="560" cy="30" rx="280" ry="140" fill="url(#g1)"/>
-    <ellipse class="b" cx="880" cy="{H - 40}" rx="260" ry="150" fill="url(#g2)"/>
-    <ellipse class="a" cx="140" cy="{H / 2:.0f}" rx="240" ry="160" fill="url(#g3)"/>
-    <text x="40" y="48" class="k">PROJECTS.LIST</text>
-    <text x="200" y="48" class="cmd">./projects.sh --all<tspan class="cur"> ▍</tspan></text>
-    <text x="{W - 40}" y="48" text-anchor="end" class="cmd">{len(rows)} projects</text>
-    <path d="M40 70H{W - 40}" stroke="#2a2f63"/>
-    {"".join(out)}
+    <ellipse class="a" cx="560" cy="40" rx="300" ry="140" fill="url(#g1)"/>
+    <ellipse class="b" cx="900" cy="{H - 30}" rx="260" ry="140" fill="url(#g2)"/>
+    <ellipse class="a" cx="300" cy="{H}" rx="300" ry="120" fill="url(#g3)"/>
+    <text x="{pad}" y="50" class="k">PROJECTS.LIST</text>
+    <text x="{pad + 160}" y="50" class="cmd">./projects.sh --featured</text>
+    <text x="{W - pad}" y="50" text-anchor="end" class="cmd">{len(rows)} projects</text>
+    <path d="M{pad} 66H{W - pad}" stroke="#4b52a8" stroke-opacity=".7"/>
+    {"".join(cards)}
   </g>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#3b4290" stroke-opacity=".7"/>
+  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#4b52a8" stroke-opacity=".8"/>
 </svg>
 ''')
 
@@ -469,44 +566,6 @@ def tagline():
     write("typing-tagline.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} 36" width="{w}" height="36">
   <style>.t {{ font-family: {MONO}; font-size: 13px; font-weight: 500; fill: {PERI}; }}</style>
   {"".join(texts)}
-</svg>
-''')
-
-
-# ----------------------------------------------------------------------------- DSA console card
-def dsa_card():
-    W, H = 460, 116
-    bars = "".join(
-        f'<rect x="{134 + i * 6}" y="{88 - h / 2:.1f}" width="2.2" height="{h}" rx="1" fill="{PERI}">'
-        f'<animate attributeName="height" values="{h};{max(3, 14 - h)};{h}" dur="{0.8 + (i % 5) * 0.2:.1f}s" repeatCount="indefinite"/>'
-        f'<animate attributeName="y" values="{88 - h / 2:.1f};{88 - max(3, 14 - h) / 2:.1f};{88 - h / 2:.1f}" dur="{0.8 + (i % 5) * 0.2:.1f}s" repeatCount="indefinite"/></rect>'
-        for i, h in enumerate([6, 10, 4, 12, 8, 14, 5, 9, 13, 6, 11, 7, 4, 10]))
-    write("dsa-console.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1030"/><stop offset="1" stop-color="{VOID}"/></linearGradient></defs>
-  <style>
-    .s {{ font-family: {SANS}; }} .m {{ font-family: {MONO}; }}
-    .spin {{ transform-origin: 62px 58px; animation: spin 8s linear infinite; }}
-    @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
-  </style>
-  <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="16" fill="url(#bg)" stroke="{STRUCT}" stroke-width="1.5"/>
-  <circle cx="62" cy="58" r="40" fill="#0a0d24" stroke="{STRUCT}"/>
-  <g class="spin">
-    <circle cx="62" cy="58" r="30" fill="none" stroke="{PERI}" stroke-opacity=".5" stroke-dasharray="2 5"/>
-    <path d="M62 28 A30 30 0 0 1 92 58" fill="none" stroke="{PERI}" stroke-width="2.5" stroke-linecap="round"/>
-    <circle cx="62" cy="22" r="2.5" fill="#fff"/>
-  </g>
-  <text x="62" y="63" text-anchor="middle" class="m" font-size="15" font-weight="700" fill="#e8ecff">{{ }}</text>
-  <circle cx="137" cy="23" r="2.5" fill="{PERI}"/>
-  <text x="145" y="27" class="m" font-size="9.5" font-weight="700" letter-spacing="1.5" fill="{PERI}">DSA // PROBLEM SOLVING</text>
-  <text x="134" y="52" class="s" font-size="21" font-weight="700" fill="#fff">Algorithm Grind</text>
-  <text x="134" y="71" class="s" font-size="12" fill="#a9b6ff">LeetCode · the_avc   /   Codeforces · AVC369</text>
-  {bars}
-  <rect x="228" y="87" width="140" height="2" rx="1" fill="{STRUCT}"/>
-  <rect x="228" y="87" width="0" height="2" rx="1" fill="{PERI}"><animate attributeName="width" values="0;140;0" dur="6s" repeatCount="indefinite"/></rect>
-  <line x1="383" y1="14" x2="383" y2="{H - 14}" stroke="{STRUCT}"/>
-  <circle cx="421" cy="48" r="20" fill="none" stroke="{PERI}" stroke-width="1.5"/>
-  <path d="M416 39 L429 48 L416 57 Z" fill="{PERI}"/>
-  <text x="421" y="88" text-anchor="middle" class="m" font-size="9" font-weight="700" letter-spacing="1.8" fill="{PERI}">SOLVE</text>
 </svg>
 ''')
 
@@ -547,5 +606,4 @@ if __name__ == "__main__":
     galaxy(data)
     projects(data)
     tagline()
-    dsa_card()
     footer()

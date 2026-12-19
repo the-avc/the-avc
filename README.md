@@ -1,3 +1,10 @@
+<!--
+  EDITING GUIDE
+  • This file is plain text: edit any wording, section or link here directly.
+  • Images in ./assets are generated. Their text (role, taglines, profiles, featured
+    projects, galaxy labels) lives in profile.json; numbers and the avatar come live
+    from GitHub. A GitHub Action rebuilds them daily and whenever profile.json changes.
+-->
 <div align="center">
   <img src="./assets/header-identity.svg" width="100%" alt="Hello, world. I'm Aditya Vikram Chaudhary" />
   <br /><br />
@@ -24,7 +31,7 @@
 <p><b>✦ BRIGHTEST STARS</b><br /><sub>what i'm building &amp; shipping</sub></p>
 
 <p align="center">
-  <img src="./assets/projects.svg" width="100%" alt="Projects: ThreatScope, Chatspace, Blogspace, RevRecovery-AI, Content Intelligence Agent, Panacea" />
+  <img src="./assets/projects.svg" width="100%" alt="Featured projects: ThreatScope, Chatspace, RevRecovery-AI" />
 </p>
 
 <p align="center">
@@ -32,22 +39,42 @@
     <b>▸ open:</b>&nbsp;
     <a href="https://threat-scope-seven.vercel.app">ThreatScope</a> ·
     <a href="https://chatspace-avc.vercel.app">Chatspace</a> ·
-    <a href="https://blogspace-mern-website-frontend.onrender.com">Blogspace</a> ·
     <a href="https://github.com/the-avc/RevRecovery-AI">RevRecovery-AI</a> ·
-    <a href="https://github.com/the-avc/Content-Intelligence-Agent">Content Intelligence</a> ·
-    <a href="https://github.com/the-avc/Panacea">Panacea</a>
+    <a href="https://github.com/the-avc?tab=repositories">all repositories →</a>
   </sub>
 </p>
 
 ---
 
-<p><b>🧰 TECH ARSENAL</b><br /><sub>languages, frameworks &amp; tools</sub></p>
+<p><b>⚙️ TECH STACK</b><br /><sub>tools i build with</sub></p>
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=c,cpp,css,express,html,js,mongodb,nodejs,react,tailwind&perline=10" alt="C, C++, CSS, Express, HTML, JavaScript, MongoDB, Node.js, React, Tailwind" />
-  <br />
-  <img src="https://skillicons.dev/icons?i=firebase,git,mysql,github,postman,threejs,vscode,netlify,npm,vite&perline=10" alt="Firebase, Git, MySQL, GitHub, Postman, Three.js, VS Code, Netlify, npm, Vite" />
-</p>
+<!--
+  HOW TO ADD A TECH: find its id at https://skillicons.dev/#icons-list
+  and add it to the comma-separated list of the right row (e.g. ...?i=c,cpp,js,ts).
+  To add a whole new category, copy one <tr>…</tr> row and rename it.
+-->
+<table align="center">
+  <tr>
+    <td align="right"><sub><b>LANGUAGES</b></sub></td>
+    <td><img height="40" src="https://skillicons.dev/icons?i=c,cpp,js,html,css" alt="C, C++, JavaScript, HTML, CSS" /></td>
+  </tr>
+  <tr>
+    <td align="right"><sub><b>FRONTEND</b></sub></td>
+    <td><img height="40" src="https://skillicons.dev/icons?i=react,tailwind,threejs,vite" alt="React, Tailwind CSS, Three.js, Vite" /></td>
+  </tr>
+  <tr>
+    <td align="right"><sub><b>BACKEND</b></sub></td>
+    <td><img height="40" src="https://skillicons.dev/icons?i=nodejs,express,firebase" alt="Node.js, Express, Firebase" /></td>
+  </tr>
+  <tr>
+    <td align="right"><sub><b>DATABASES</b></sub></td>
+    <td><img height="40" src="https://skillicons.dev/icons?i=mongodb,mysql" alt="MongoDB, MySQL" /></td>
+  </tr>
+  <tr>
+    <td align="right"><sub><b>TOOLS &amp; CLOUD</b></sub></td>
+    <td><img height="40" src="https://skillicons.dev/icons?i=git,github,postman,vscode,npm,netlify" alt="Git, GitHub, Postman, VS Code, npm, Netlify" /></td>
+  </tr>
+</table>
 
 ---
 
@@ -75,23 +102,31 @@
 
 ---
 
-<p align="center">
-  <i>"Running to stay a hero..."</i>
-</p>
+<p><b>📡 FIND ME ON</b><br /><sub>profiles &amp; problem solving</sub></p>
 
-<p align="center">
-  <a href="https://linkedin.com/in/aditya-vc"><img src="https://skillicons.dev/icons?i=linkedin" height="40" alt="LinkedIn" /></a>&nbsp;
-  <a href="https://www.leetcode.com/the_avc"><img src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" height="40" alt="LeetCode" /></a>&nbsp;
-  <a href="https://codeforces.com/profile/AVC369"><img src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" height="40" alt="Codeforces" /></a>
-</p>
+<!-- HOW TO ADD A PROFILE: copy one <td>…</td> cell, then change the link, icon, name and handle. -->
+<table align="center">
+  <tr>
+    <td align="center" width="170">
+      <a href="https://linkedin.com/in/aditya-vc"><img height="40" src="https://skillicons.dev/icons?i=linkedin" alt="LinkedIn" /></a>
+      <br /><b>LinkedIn</b><br /><sub>aditya-vc</sub>
+    </td>
+    <td align="center" width="170">
+      <a href="https://leetcode.com/the_avc"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="LeetCode" /></a>
+      <br /><b>LeetCode</b><br /><sub>the_avc</sub>
+    </td>
+    <td align="center" width="170">
+      <a href="https://codeforces.com/profile/AVC369"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="Codeforces" /></a>
+      <br /><b>Codeforces</b><br /><sub>the_AVC</sub>
+    </td>
+    <td align="center" width="170">
+      <a href="https://github.com/the-avc"><img height="40" src="https://skillicons.dev/icons?i=github" alt="GitHub" /></a>
+      <br /><b>GitHub</b><br /><sub>the-avc</sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <a href="https://leetcode.com/the_avc">
-    <img src="./assets/dsa-console.svg" width="460" alt="Algorithm Grind: LeetCode the_avc, Codeforces AVC369" />
-  </a>
-  <br />
-  <sub><i>daily problems, one submission at a time</i></sub>
-</p>
+<p align="center"><i>"Running to stay a hero..."</i></p>
 
 <p align="center">
   <img src="./assets/footer-wave.svg" width="100%" alt="" />
