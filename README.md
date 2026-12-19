@@ -18,7 +18,7 @@
 
 ---
 
-<p><b>🔭 COSMIC TELEMETRY</b><br /><sub>every repository a star, every language an arm</sub></p>
+<p><b>🔭 COSMIC TELEMETRY</b><br /></p>
 
 <p align="center">
   <a href="https://github.com/the-avc?tab=repositories">
@@ -28,7 +28,7 @@
 
 ---
 
-<p><b>✦ BRIGHTEST STARS</b><br /><sub>what i'm building &amp; shipping</sub></p>
+<p><b>✦ BRIGHTEST STARS</b><br /><sub>what I'm building &amp; shipping</sub></p>
 
 <p align="center">
   <img src="./assets/projects.svg" width="100%" alt="Featured projects: ThreatScope, Chatspace, Blogspace" />
@@ -37,7 +37,7 @@
 
 ---
 
-<p><b>⚙️ TECH STACK</b><br /><sub>tools i build with</sub></p>
+<p><b>⚙️ TECH STACK</b><br /><sub>Tools I build with</sub></p>
 
 <!--
   HOW TO ADD A TECH: find its id at https://github.com/tandpfun/skill-icons#icons-list
@@ -158,7 +158,7 @@
   </tr>
 </table>
 
-<p align="center"><i>"Running to stay a hero..."</i></p>
+<!-- <p align="center"><i>"Running to stay a hero..."</i></p> -->
 
 <p align="center">
   <img src="./assets/footer-wave.svg" width="100%" alt="" />
