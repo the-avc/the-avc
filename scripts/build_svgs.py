@@ -37,6 +37,7 @@ CFG = json.loads((ROOT / "profile.json").read_text(encoding="utf-8"))
 USER = CFG["username"]
 ROLE = CFG.get("role", "")
 LOCATION = CFG.get("location", "")
+STATUS = CFG.get("status", "")  # short line under the role in the header (leave empty to hide)
 TAGLINES = CFG.get("taglines", [])
 PROFILES = CFG.get("profiles", [])
 DISPLAY = CFG.get("short_names", {})
@@ -242,6 +243,9 @@ def header(data):
     .name {{ font-family: {PIXEL}; font-size: 60px; font-weight: 700; }}
     .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
     {BUTTON_CSS}
+    .status {{ font-family: {MONO}; font-size: 12.5px; fill: #a9b6ff; letter-spacing: .3px; }}
+    .ping {{ transform-box: fill-box; transform-origin: center; animation: ping 2s ease-out infinite; }}
+    @keyframes ping {{ 0% {{ transform: scale(.6); opacity: .5; }} 100% {{ transform: scale(1.8); opacity: 0; }} }}
     .lab {{ font-family: {MONO}; font-size: 10px; letter-spacing: 3px; fill: #6f79a8; }}
     .val {{ font-family: {SANS}; font-size: 30px; font-weight: 700; fill: #fff; }}
     .fade {{ opacity: 0; animation: fade .9s ease-out forwards; }}
@@ -285,6 +289,7 @@ def header(data):
       <text x="70" y="246" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
     </g>
     <text x="70" y="374" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
+    {f'<g class="fade" style="animation-delay:2.4s"><circle class="ping" cx="76" cy="403" r="7" fill="#3fb950" opacity=".25"/><circle cx="76" cy="403" r="4" fill="#3fb950"/><text x="90" y="407.5" class="status">{escape(STATUS)}</text></g>' if STATUS else ""}
     {"".join(pills)}
 
     <path d="M70 440H{W - 70}" stroke="#232a55"/>

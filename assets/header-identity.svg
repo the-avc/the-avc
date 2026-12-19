@@ -28,6 +28,9 @@
     @keyframes shine { 0% { opacity: 0; transform: skewX(-20deg) translateX(0); } 4% { opacity: .16; }
       14% { opacity: .16; transform: skewX(-20deg) translateX(260px); } 15%, 100% { opacity: 0; transform: skewX(-20deg) translateX(260px); } }
 
+    .status { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12.5px; fill: #a9b6ff; letter-spacing: .3px; }
+    .ping { transform-box: fill-box; transform-origin: center; animation: ping 2s ease-out infinite; }
+    @keyframes ping { 0% { transform: scale(.6); opacity: .5; } 100% { transform: scale(1.8); opacity: 0; } }
     .lab { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 10px; letter-spacing: 3px; fill: #6f79a8; }
     .val { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; font-size: 30px; font-weight: 700; fill: #fff; }
     .fade { opacity: 0; animation: fade .9s ease-out forwards; }
@@ -71,6 +74,7 @@
       <text x="70" y="246" class="name" fill="url(#px)">Chaudhary</text>
     </g>
     <text x="70" y="374" class="role fade" style="animation-delay:1.7s">Aspiring Software Developer<tspan fill="#8a94c4" font-weight="400">  ·  India</tspan></text>
+    <g class="fade" style="animation-delay:2.4s"><circle class="ping" cx="76" cy="403" r="7" fill="#3fb950" opacity=".25"/><circle cx="76" cy="403" r="4" fill="#3fb950"/><text x="90" y="407.5" class="status">Currently learning MERN stack &amp; DSA</text></g>
     <g class="fade" style="animation-delay:1.90s">
       <defs>
         <linearGradient id="pb0f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a9eff" stop-opacity=".28"/><stop offset=".55" stop-color="#131a45" stop-opacity=".95"/><stop offset="1" stop-color="#0c1033"/></linearGradient>
