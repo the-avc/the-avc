@@ -172,17 +172,32 @@ def dot_matrix(avatar_bytes, cx, cy, radius, cells=80):
     return "".join(paths)
 
 
-def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14):
+def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14, max_width=None):
     """One card-style button per profile (icon tile, site label, handle) with a passing shine.
 
     Self-contained: every button carries its own gradient/clip ids, so this can be dropped into
     any SVG. Driven entirely by the "profiles" list in profile.json.
+    If the row would be wider than max_width, it switches to a compact style (icon + handle,
+    no site label) and, if needed, a smaller handle font, so it never runs into the avatar.
     """
+    def widths(compact, cw):
+        if compact:
+            return [52 + len(p["handle"]) * cw for p in profiles]
+        return [66 + max(len(p["handle"]) * 9.2, len(p["site"]) * 7.0) for p in profiles]
+
+    compact, cw, fs = False, 9.2, 15.5
+    ws = widths(False, cw)
+    if max_width and sum(ws) + gap * (len(ws) - 1) > max_width:
+        compact, gap = True, 10
+        for cw, fs in ((8.6, 14.5), (8.0, 13.5), (7.4, 12.5)):
+            ws = widths(True, cw)
+            if sum(ws) + gap * (len(ws) - 1) <= max_width:
+                break
     out, px = [], x
     for i, prof in enumerate(profiles):
         site, handle = prof["site"], prof["handle"]
         col = SITE_COLORS.get(site, PERI)
-        w = 66 + max(len(handle) * 9.2, len(site) * 7.0)
+        w = ws[i]
         uid = f"pb{i}"
         icon = (f'<image href="{icons[site]}" x="{px + 13}" y="{y + 13}" width="28" height="28"/>' if site in icons
                 else f'<circle cx="{px + 27}" cy="{y + h / 2}" r="7" fill="{col}"/>')
@@ -196,8 +211,8 @@ def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14):
       <rect x="{px}" y="{y}" width="{w:.0f}" height="{h}" rx="14" fill="url(#{uid}f)" stroke="url(#{uid}s)" stroke-width="1.3"/>
       <rect x="{px + 8}" y="{y + 8}" width="38" height="38" rx="10" fill="#070a1f" stroke="{col}" stroke-opacity=".35"/>
       {icon}
-      <text x="{px + 56}" y="{y + 22}" class="pbsite" fill="{col}">{escape(site.upper())}</text>
-      <text x="{px + 56}" y="{y + 42}" class="pbhandle">{escape(handle)}</text>
+      {f'<text x="{px + 54}" y="{y + h / 2 + fs * .36:.1f}" class="pbhandle" style="font-size:{fs}px">{escape(handle)}</text>' if compact else
+       f'<text x="{px + 56}" y="{y + 22}" class="pbsite" fill="{col}">{escape(site.upper())}</text><text x="{px + 56}" y="{y + 42}" class="pbhandle">{escape(handle)}</text>'}
       <g clip-path="url(#{uid}c)"><rect class="shine" style="animation-delay:{3 + i * .35:.2f}s" x="{px - 60}" y="{y - 10}" width="34" height="{h + 20}" fill="#fff" opacity="0"/></g>
     </g>''')
         px += w + gap
@@ -217,7 +232,7 @@ def header(data):
     W, H = 1200, 560
     cx, cy, R = 900, 248, 186
     user, repos, langs = data["user"], data["repos"], data["langs"]
-    pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9)
+    pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9, max_width=615)
     stats = [("REPOSITORIES", len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
