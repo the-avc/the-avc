@@ -43,6 +43,7 @@ FOOTER = CFG.get("footer_text") or (TAGLINES[0] if TAGLINES else "")  # text on 
 PROFILES = CFG.get("profiles", [])
 DISPLAY = CFG.get("short_names", {})
 PROJECTS = [(p["repo"], p["description"], p.get("live")) for p in CFG.get("featured_projects", [])]
+COUNT_FORKS = CFG.get("count_forks", False)  # header repo count: true = all public repos incl. forks
 GALAXY_SECONDS = CFG.get("galaxy_seconds_per_turn", 100)
 GALAXY_LABELS = CFG.get("galaxy_labels", [])
 SITE_COLORS = {"LinkedIn": "#4a9eff", "LeetCode": "#ffa116", "Codeforces": "#4f9cf9", "GitHub": "#e6edf3",
@@ -233,7 +234,7 @@ def header(data):
     cx, cy, R = 900, 248, 186
     user, repos, langs = data["user"], data["repos"], data["langs"]
     pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9, max_width=615)
-    stats = [("REPOSITORIES", len(repos)), ("LANGUAGES", len(langs)),
+    stats = [("REPOSITORIES", user["public_repos"] if COUNT_FORKS else len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
            "".join(f'<path d="M0 {y}H{W}" />' for y in range(0, H, 40))
