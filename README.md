@@ -1,42 +1,94 @@
-![logo](https://github.com/the-avc/the-avc/blob/main/github-header-banner.png)
-<h1 align="center">Hi 👋, I'm Aditya Vikram Chaudhary</h1>
-<h3 align="center">A passionate learner and programming enthusiast from India.</h3>
+<div align="center">
+  <img src="./assets/header-wave.svg" width="100%" alt="Aditya Vikram Chaudhary · Aspiring Software Developer" />
 
-<p align="left"> <img src="https://komarev.com/ghpvc/?username=the-avc&label=Profile%20views&color=0e75b6&style=flat" alt="the-avc" /> </p>
-<img align="right" width="400" src="https://github.com/Anmol-Baranwal/Cool-GIFs-For-GitHub/assets/74038190/7d484dc9-68a9-4ee6-a767-aea59035c12d"/>
+  <img src="./assets/typing-tagline.svg" width="440" alt="Running to stay a hero..." />
+  <br />
 
-- 🌱 I’m currently learning **MERN stack and DSA**
+  A passionate learner and programming enthusiast from India. I build full-stack products end to end, from real-time MERN apps and 3D data visualisations to AI agents that take real actions, and I sharpen the fundamentals with daily DSA.
+</div>
 
-<h3 align="left">Connect with me:</h3>
-<p align="left">
-<a href="https://linkedin.com/in/aditya-vc" target="blank"><img align="center" src="https://skillicons.dev/icons?i=linkedin" alt="aditya-vc" height="30" width="40" /></a>
-<a href="https://www.leetcode.com/the_avc" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="the_avc" height="30" width="40" /></a>
-<a href="https://codeforces.com/profile/AVC369" target="blank"><img align="center" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="avc369" height="30" width="40" /></a>
-</p>
-<h3 align="left">Languages and Tools:</h3>
-    <a href="https://www.cprogramming.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=c" alt="c" width="40" height="40"/> </a> 
-    <a href="https://www.w3schools.com/cpp/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=cpp" alt="cplusplus" width="40" height="40"/> </a>
-    <a href="https://www.w3schools.com/css/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=css" alt="css3" width="40" height="40"/> </a> 
-    <a href="https://expressjs.com" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=express" alt="express" width="40" height="40"/> </a>
-    <a href="https://www.w3.org/html/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=html" alt="html5" width="40" height="40"/> </a> 
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=js" alt="javascript" width="40" height="40"/> </a>
-    <a href="https://www.mongodb.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=mongodb" alt="mongodb" width="40" height="40"/> </a>
-    <a href="https://nodejs.org" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=nodejs" alt="nodejs" width="40" height="40"/> </a> 
-    <a href="https://reactjs.org/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=react" alt="react" width="40" height="40"/> </a> 
-    <a href="https://tailwindcss.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=tailwind" alt="tailwind" width="40" height="40"/> </a> 
-    <br>
-    <br>
-<!--others -->
-    <a href="https://firebase.google.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=firebase" alt="firebase" width="40" height="40"/> </a> 
-    <a href="https://git-scm.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=git" alt="git" width="40" height="40"/> </a>
-    <a href="https://www.mysql.com//" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=mysql" alt="git" width="40" height="40"/> </a>
-    <a href="https://github.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=github" alt="github" width="40" height="40"/> </a>
-    <a href="https://www.postman.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=postman" alt="postman" width="40" height="40"/> </a>
-    <a href="https://threejs.org/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=threejs" alt="threejs" width="40" height="40"/> </a>
-    <a href="https://code.visualstudio.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=vscode" alt="vscode" width="40" height="40"/> </a>
-    <a href="https://www.netlify.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=netlify" alt="netlify" width="40" height="40"/> </a>
-    <a href="https://www.npmjs.com/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=npm" alt="npm" width="40" height="40"/> </a>
-    <a href="https://vite.dev/" target="_blank" rel="noreferrer"> <img src="https://skillicons.dev/icons?i=vite" alt="vite" width="40" height="40"/> </a>
+
+---
+
+<p><b>🔭 COSMIC TELEMETRY</b><br /><sub>repository star map</sub></p>
+
+<p align="center">
+  <a href="https://github.com/the-avc?tab=repositories">
+    <img src="./assets/galaxy.svg" width="100%" alt="Galaxy map of Aditya's repositories" />
+  </a>
 </p>
 
-<!-- <p><img align="center" src="https://github-readme-stats.vercel.app/api/top-langs?username=the-avc&show_icons=true&locale=en&layout=compact" alt="the-avc" /></p> -->
+---
+
+<p><b>✦ BRIGHTEST STARS</b><br /><sub>what i'm building &amp; shipping</sub></p>
+
+🌐  **[ThreatScope](https://threat-scope-seven.vercel.app):** 3D globe of Cloudflare Radar's DDoS attack data, tracing origin → target across L3 &amp; L7.<br />
+
+💬  **[Chatspace](https://chatspace-avc.vercel.app):** Real-time MERN chat with image messages, profiles, admin-controlled uploads and built-in AI.<br />
+
+📝  **[Blogspace](https://blogspace-mern-website-frontend.onrender.com):** Modern MERN blogging platform with a rich editor, auth and theme support.<br />
+
+💸  **[RevRecovery-AI](https://github.com/the-avc/RevRecovery-AI):** Agent that detects revenue at risk and runs bounded recovery workflows on failed payments.<br />
+
+🧠  **[Content Intelligence Agent](https://github.com/the-avc/Content-Intelligence-Agent):** Multi-agent editorial pipeline that researches, drafts and fact-checks its own output.<br />
+
+🏛️  **[Panacea](https://github.com/the-avc/Panacea):** Security-first, multi-tenant platform for secured-creditor enforcement under the SARFAESI Act.
+
+
+---
+
+<p><b>🧰 TECH ARSENAL</b><br /><sub>languages, frameworks &amp; tools</sub></p>
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=c,cpp,css,express,html,js,mongodb,nodejs,react,tailwind&perline=10" alt="C, C++, CSS, Express, HTML, JavaScript, MongoDB, Node.js, React, Tailwind" />
+  <br />
+  <img src="https://skillicons.dev/icons?i=firebase,git,mysql,github,postman,threejs,vscode,netlify,npm,vite&perline=10" alt="Firebase, Git, MySQL, GitHub, Postman, Three.js, VS Code, Netlify, npm, Vite" />
+</p>
+
+---
+
+<p><b>🧭 INTERACTIVE BREAKDOWN</b><br /><sub>tap to expand or collapse</sub></p>
+
+<details>
+  <summary>🌱 <strong>Currently Learning</strong></summary>
+  <br />
+
+  📚 <strong>MERN Stack:</strong> Going deeper into MongoDB, Express, React and Node, from auth flows to real-time sockets.<br />
+
+  🧮 <strong>DSA:</strong> Daily problem solving on LeetCode and Codeforces to keep the fundamentals sharp.
+</details>
+
+<details>
+  <summary>⚡ <strong>Core Focus</strong></summary>
+  <br />
+
+  🏗️ <strong>Full-Stack Products:</strong> End-to-end apps with React frontends, Node/Express APIs and MongoDB or SQL storage.<br />
+
+  🌍 <strong>Interactive Visuals:</strong> 3D and data-driven interfaces with Three.js.<br />
+
+  🤖 <strong>AI Agents:</strong> Agents that decide and act inside bounded, auditable workflows.
+</details>
+
+---
+
+<p align="center">
+  <i>"Running to stay a hero..."</i>
+</p>
+
+<p align="center">
+  <a href="https://linkedin.com/in/aditya-vc"><img src="https://skillicons.dev/icons?i=linkedin" height="40" alt="LinkedIn" /></a>&nbsp;
+  <a href="https://www.leetcode.com/the_avc"><img src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" height="40" alt="LeetCode" /></a>&nbsp;
+  <a href="https://codeforces.com/profile/AVC369"><img src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" height="40" alt="Codeforces" /></a>
+</p>
+
+<p align="center">
+  <a href="https://leetcode.com/the_avc">
+    <img src="./assets/dsa-console.svg" width="460" alt="Algorithm Grind: LeetCode the_avc, Codeforces AVC369" />
+  </a>
+  <br />
+  <sub><i>daily problems, one submission at a time</i></sub>
+</p>
+
+<p align="center">
+  <img src="./assets/footer-wave.svg" width="100%" alt="" />
+</p>
