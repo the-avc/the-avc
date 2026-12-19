@@ -34,15 +34,6 @@
   <img src="./assets/projects.svg" width="100%" alt="Featured projects: ThreatScope, Chatspace, RevRecovery-AI" />
 </p>
 
-<p align="center">
-  <sub>
-    <b>▸ open:</b>&nbsp;
-    <a href="https://threat-scope-seven.vercel.app">ThreatScope</a> ·
-    <a href="https://chatspace-avc.vercel.app">Chatspace</a> ·
-    <a href="https://github.com/the-avc/RevRecovery-AI">RevRecovery-AI</a> ·
-    <a href="https://github.com/the-avc?tab=repositories">all repositories →</a>
-  </sub>
-</p>
 
 ---
 

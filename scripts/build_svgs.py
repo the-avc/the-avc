@@ -165,16 +165,15 @@ def header(data):
     pills, px = [], 70
     for i, prof in enumerate(PROFILES):
         site, handle = prof["site"], prof["handle"]
-        w = len(site) * 7.4 + len(handle) * 7.4 + 40
+        w = len(handle) * 8.4 + 54
         col = SITE_COLORS.get(site, PERI)
         pills.append(
-            f'<g class="fade" style="animation-delay:{2.0 + i * .12:.2f}s">'
-            f'<rect x="{px}" y="370" width="{w:.0f}" height="26" rx="13" fill="#11163a" stroke="#2e3778"/>'
-            + (f'<image href="{data["icons"][site]}" x="{px + 5}" y="374" width="18" height="18"/>' if site in data["icons"]
-               else f'<circle cx="{px + 14}" cy="383" r="3.5" fill="{col}"/>') +
-            f'<text x="{px + 29}" y="387.5" class="pill"><tspan fill="{col}" font-weight="700">{escape(site)}</tspan>'
-            f'<tspan fill="#c9d0f5"> {escape(handle)}</tspan></text></g>')
-        px += w + 10
+            f'<g class="fade" style="animation-delay:{1.9 + i * .12:.2f}s">'
+            f'<rect x="{px}" y="328" width="{w:.0f}" height="38" rx="19" fill="#11163a" stroke="{col}" stroke-opacity=".55"/>'
+            + (f'<image href="{data["icons"][site]}" x="{px + 9}" y="336" width="22" height="22"/>' if site in data["icons"]
+               else f'<circle cx="{px + 20}" cy="347" r="5" fill="{col}"/>') +
+            f'<text x="{px + 40}" y="352" class="pill">{escape(handle)}</text></g>')
+        px += w + 12
     stats = [("REPOSITORIES", len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
@@ -212,7 +211,7 @@ def header(data):
     .hello {{ font-family: {MONO}; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
     .name {{ font-family: {PIXEL}; font-size: 60px; font-weight: 700; }}
     .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
-    .pill {{ font-family: {MONO}; font-size: 11.5px; }}
+    .pill {{ font-family: {MONO}; font-size: 14px; font-weight: 700; fill: #e9edff; }}
     .lab {{ font-family: {MONO}; font-size: 10px; letter-spacing: 3px; fill: #6f79a8; }}
     .val {{ font-family: {SANS}; font-size: 30px; font-weight: 700; fill: #fff; }}
     .fade {{ opacity: 0; animation: fade .9s ease-out forwards; }}
@@ -248,14 +247,14 @@ def header(data):
     </g>
 
     <!-- identity text -->
-    <text x="70" y="150" class="hello fade" style="animation-delay:.6s">HELLO, WORLD. I'M</text>
+    <text x="70" y="140" class="hello fade" style="animation-delay:.6s">HELLO, WORLD. I'M</text>
     <g class="fade" style="animation-delay:1.1s">
-      <text x="72" y="232" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[0])}</text>
-      <text x="70" y="230" class="name" fill="url(#px)">{escape(name_parts[0])}</text>
-      <text x="72" y="304" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
-      <text x="70" y="302" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
+      <text x="72" y="214" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[0])}</text>
+      <text x="70" y="212" class="name" fill="url(#px)">{escape(name_parts[0])}</text>
+      <text x="72" y="286" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
+      <text x="70" y="284" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
     </g>
-    <text x="70" y="348" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
+    <text x="70" y="400" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
     {"".join(pills)}
 
     <path d="M70 440H{W - 70}" stroke="#232a55"/>
@@ -269,12 +268,12 @@ def header(data):
 # ----------------------------------------------------------------------------- repo galaxy
 def galaxy(data):
     W, H = 1000, 440
-    cx, cy = 655, 222
+    cx, cy = 628, 222
     repos, langs, per_repo = data["repos"], data["langs"], data["per_repo"]
     total = sum(langs.values()) or 1
     arms = [(n, b / total) for n, b in langs.most_common() if b / total >= 0.01][:5]
     rng = random.Random(7)
-    tilt, squash, turns, R = -20.0, 0.46, 2.6, 285
+    tilt, squash, turns, R = -20.0, 0.46, 2.6, 255
     ct, st = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
 
     def screen(r, th):
@@ -304,68 +303,81 @@ def galaxy(data):
         by_arm.setdefault(arm_of.get(r["language"], len(arms) - 1), []).append(r)
     css, bodies, tags = [], [], []
     steps = 72
-    for k, rs in by_arm.items():
-        base = 2 * math.pi * k / len(arms)
-        for i, r in enumerate(rs):
-            t = 0.26 + 0.72 * (i + 0.5) / len(rs)
-            rad, th0 = 24 + t * R, base + t * turns
-            code = sum(per_repo.get(r["name"], {}).values())
-            size = 2.6 + 1.5 * math.log10(code / 1000 + 1)
-            col = LANG_COLORS.get(r["language"], PERI)
-            cls = f"o{len(bodies)}"
-            path = [screen(rad, th0 + 2 * math.pi * s / steps) for s in range(steps + 1)]
-            frames = " ".join(f"{100 * s / steps:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}"
-                              for s, (x, y) in enumerate(path))
-            css.append(f"@keyframes {cls}{{{frames}}} .{cls}{{animation:{cls} {GALAXY_SECONDS}s linear infinite}}")
-            bodies.append(
-                f'<g class="{cls}"><circle r="{size * 2.4:.1f}" fill="{col}" opacity="0.18"/>'
-                f'<circle r="{size:.1f}" fill="{col}" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></g>')
 
-            name = short(r["name"])
-            major = r["name"] in GALAXY_LABELS
-            fs, cw_ = (12, 7.0) if major else (10.5, 6.1)
-            tags.append(dict(name=name, major=major, fs=fs, w=len(name) * cw_ + 14, h=20 if major else 17,
-                             size=size, col=col, path=path))
+    # Name tags are fixed to their dot (same orbit class, constant offset), so they never wander.
+    def box(g, off, s):
+        x, y = g["path"][s]
+        return (x + off[0], y + off[1], x + off[0] + g["w"], y + off[1] + g["h"])
 
-    # name tags: placed frame by frame so they never overlap. Featured repos pick first; every tag
-    # tries spots around its dot (outward side first) and briefly fades out if none is free.
-    tags.sort(key=lambda g: (not g["major"], -g["size"]))
-    frames_of = [[] for _ in tags]
-    dots = [g["path"] for g in tags]
-    for s in range(steps + 1):
-        boxes = [(x - 5, y - 5, x + 5, y + 5) for p in dots for x, y in [p[s]]]  # keep dots themselves visible
-        for gi, g in enumerate(tags):
-            x, y = g["path"][s]
-            w, h, gap = g["w"], g["h"], g["size"] + 6
-            sides = (1, -1) if x >= cx else (-1, 1)
-            spot = None
-            for dy in (-h / 2, -h - 4, 4, -h - 20, 20):
-                for side in sides:
-                    bx = x + gap if side > 0 else x - gap - w
-                    b = (bx, y + dy, bx + w, y + dy + h)
-                    if b[0] < 340 or b[2] > W - 8 or b[1] < 6 or b[3] > H - 30:
-                        continue
-                    if all(b[2] + 3 < o[0] or o[2] + 3 < b[0] or b[3] + 2 < o[1] or o[3] + 2 < b[1] for o in boxes):
-                        spot = b
-                        break
-                if spot:
-                    break
-            if spot:
-                boxes.append(spot)
-                frames_of[gi].append(f"{100 * s / steps:.2f}%{{transform:translate({spot[0]:.1f}px,{spot[1]:.1f}px);opacity:1}}")
-            else:
-                last = frames_of[gi][-1] if frames_of[gi] else None
-                pos = re.search(r"translate\(([^)]*)\)", last).group(1) if last else f"{x:.1f}px,{y:.1f}px"
-                frames_of[gi].append(f"{100 * s / steps:.2f}%{{transform:translate({pos});opacity:0}}")
-    tag_svg = []
-    for gi, g in enumerate(tags):
-        tcls = f"t{gi}"
-        css.append(f"@keyframes {tcls}{{{' '.join(frames_of[gi])}}} .{tcls}{{animation:{tcls} {GALAXY_SECONDS}s linear infinite}}")
-        tag_svg.append(
-            f'<g class="{tcls}"><rect width="{g["w"]:.1f}" height="{g["h"]}" rx="{g["h"] / 2:.1f}" fill="#070a1f" '
-            f'fill-opacity="{.92 if g["major"] else .8}" stroke="{g["col"]}" stroke-opacity="{.85 if g["major"] else .5}"/>'
-            f'<text x="7" y="{g["h"] / 2 + g["fs"] * .36:.1f}" class="{"lbl" if g["major"] else "lbl2"}">{escape(g["name"])}</text></g>')
-    tags = tag_svg
+    def hits(a, b):
+        return not (a[2] + 8 < b[0] or b[2] + 8 < a[0] or a[3] + 5 < b[1] or b[3] + 5 < a[1])
+
+    def layout(order_rng):
+        """Place repos along their arms (shuffled order) and give each tag its best fixed offset."""
+        stars, named = [], []
+        for k, rs in by_arm.items():
+            base = 2 * math.pi * k / len(arms)
+            rs = rs[:]
+            if order_rng:
+                order_rng.shuffle(rs)
+            for i, r in enumerate(rs):
+                t = 0.26 + 0.72 * (i + 0.5) / len(rs)
+                rad, th0 = 24 + t * R, base + t * turns
+                code = sum(per_repo.get(r["name"], {}).values())
+                size = 2.6 + 1.5 * math.log10(code / 1000 + 1)
+                path = [screen(rad, th0 + 2 * math.pi * s / steps) for s in range(steps + 1)]
+                st_ = dict(r=r, size=size, col=LANG_COLORS.get(r["language"], PERI), path=path)
+                stars.append(st_)
+                if r["name"] in GALAXY_LABELS:
+                    name = short(r["name"])
+                    named.append(dict(st_, name=name, w=len(name) * 7.0 + 16, h=20))
+        total, placed = 0, []
+        for g in sorted(named, key=lambda g: -g["size"]):
+            gap = g["size"] + 6
+            options = [(gap, -g["h"] / 2), (-gap - g["w"], -g["h"] / 2), (gap, -g["h"] - 2), (gap, 2),
+                       (-gap - g["w"], -g["h"] - 2), (-gap - g["w"], 2), (-g["w"] / 2, -g["h"] - gap), (-g["w"] / 2, gap)]
+
+            def cost(off):
+                c = 0
+                for s in range(0, steps, 2):
+                    b = box(g, off, s)
+                    c += 3 * sum(hits(b, box(o, o["off"], s)) for o in placed)
+                    c += 3 * (b[0] < 335 or b[2] > W - 6 or b[1] < 4 or b[3] > H - 4)
+                return c
+
+            g["off"] = min(options, key=cost)
+            total += cost(g["off"])
+            placed.append(g)
+        return total, stars, placed
+
+    # try a few hundred arrangements and keep the one whose tags never collide (deterministic seed)
+    search = random.Random(11)
+    best = layout(None)
+    for _ in range(300):
+        if best[0] == 0:
+            break
+        cand = layout(search)
+        if cand[0] < best[0]:
+            best = cand
+    _, stars_, named = best
+
+    for st_ in stars_:
+        cls = f"o{len(bodies)}"
+        st_["cls"] = cls
+        frames = " ".join(f"{100 * s / steps:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}"
+                          for s, (x, y) in enumerate(st_["path"]))
+        css.append(f"@keyframes {cls}{{{frames}}} .{cls}{{animation:{cls} {GALAXY_SECONDS}s linear infinite}}")
+        bodies.append(
+            f'<g class="{cls}"><circle r="{st_["size"] * 2.4:.1f}" fill="{st_["col"]}" opacity="0.18"/>'
+            f'<circle r="{st_["size"]:.1f}" fill="{st_["col"]}" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></g>')
+    cls_of = {st_["r"]["name"]: st_["cls"] for st_ in stars_}
+    tags = [dict(g, cls=cls_of[g["r"]["name"]]) for g in named]
+
+    tags = [
+        f'<g class="{g["cls"]}"><g transform="translate({g["off"][0]:.1f} {g["off"][1]:.1f})">'
+        f'<rect width="{g["w"]:.1f}" height="{g["h"]}" rx="10" fill="#070a1f" fill-opacity=".9" stroke="{g["col"]}" stroke-opacity=".85"/>'
+        f'<text x="8" y="14.3" class="lbl">{escape(g["name"])}</text></g></g>'
+        for g in tags]
 
     legend = "".join(
         f'<circle cx="40" cy="{282 + i * 24}" r="5" fill="{LANG_COLORS.get(n, PERI)}"/>'

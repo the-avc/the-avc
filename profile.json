@@ -48,14 +48,16 @@
     }
   ],
   "galaxy_labels": [
-    "ThreatScope",
-    "Chatspace-mern-website-avc",
     "Blogspace-mern-website-avc",
+    "Chatspace-mern-website-avc",
+    "ThreatScope",
     "RevRecovery-AI",
-    "Panacea",
-    "Content-Intelligence-Agent"
+    "Content-Intelligence-Agent",
+    "Ryder",
+    "OneStopMovie_avc",
+    "AquaGuard_AG31"
   ],
-  "galaxy_seconds_per_turn": 100,
+  "galaxy_seconds_per_turn": 180,
   "short_names": {
     "Chatspace-mern-website-avc": "Chatspace",
     "Blogspace-mern-website-avc": "Blogspace",
