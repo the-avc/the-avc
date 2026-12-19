@@ -18,9 +18,9 @@
   <style>
     .mono { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
     .tag { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 11px; letter-spacing: 3px; fill: #5f6a9a; }
-    .hello { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: #ff7a3d; }
-    .name { font-family: 'Courier New', Consolas, 'Liberation Mono', monospace; font-size: 60px; font-weight: 700; }
-    .role { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 15px; font-weight: 700; fill: #e9edff; }
+    .hello { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 15px; font-weight: 700; letter-spacing: 4px; fill: #ff7a3d; }
+    .name { font-family: 'Courier New', Consolas, 'Liberation Mono', monospace; font-size: 65px; font-weight: 700; }
+    .role { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 20px; font-weight: 700; fill: #e9edff; }
     
     .pbsite { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px; }
     .pbhandle { font-family: 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 15.5px; font-weight: 700; fill: #f4f6ff; }

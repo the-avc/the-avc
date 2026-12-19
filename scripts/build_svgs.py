@@ -63,13 +63,15 @@ SANS = FONTS.get("text") or "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helv
 MONO = FONTS.get("labels") or "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
 PIXEL = FONTS.get("name") or "'Courier New', Consolas, 'Liberation Mono', monospace"
 NAME_SIZE = FONTS.get("name_size", 60)
+HELLO_SIZE = FONTS.get("hello_size", 13)
+ROLE_SIZE = FONTS.get("role_size", 15)
 
 
 # ----------------------------------------------------------------------------- data
 CACHE_FILE = Path(__file__).parent / ".cache.json"
 CACHE = {}
 if "--cached" in sys.argv:
-    for f in (CACHE_FILE, ROOT / "newspaper" / ".cache.json"):
+    for f in (CACHE_FILE,):
         if f.exists():
             CACHE = {**json.loads(f.read_text(encoding="utf-8")), **CACHE}
 
@@ -250,9 +252,9 @@ def header(data):
   <style>
     .mono {{ font-family: {MONO}; }}
     .tag {{ font-family: {MONO}; font-size: 11px; letter-spacing: 3px; fill: #5f6a9a; }}
-    .hello {{ font-family: {MONO}; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
+    .hello {{ font-family: {MONO}; font-size: {HELLO_SIZE}px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
     .name {{ font-family: {PIXEL}; font-size: {NAME_SIZE}px; font-weight: 700; }}
-    .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
+    .role {{ font-family: {MONO}; font-size: {ROLE_SIZE}px; font-weight: 700; fill: #e9edff; }}
     {BUTTON_CSS}
     .status {{ font-family: {MONO}; font-size: 12.5px; fill: #a9b6ff; letter-spacing: .3px; }}
     .ping {{ transform-box: fill-box; transform-origin: center; animation: ping 2s ease-out infinite; }}

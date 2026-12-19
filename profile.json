@@ -7,8 +7,11 @@
     "_comment": "Fonts must be installed on the viewer's computer (GitHub can't load web fonts into these images). Always end with a generic family: monospace, sans-serif or serif.",
     "name": "'Courier New', Consolas, 'Liberation Mono', monospace",
     "name_size": 60,
+    "hello_size": 15,
+    "role_size": 16,
     "labels": "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
-    "text": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+    "text": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
+    "_sizes": "Sizes in px. Safe ranges: name_size 50-68, hello_size 11-18, role_size 13-20 (bigger can run into the avatar or the buttons)."
   },
   "taglines": [
     "Running to stay a hero...",
@@ -74,7 +77,7 @@
   "short_names": {
     "Chatspace-mern-website-avc": "Chatspace",
     "Blogspace-mern-website-avc": "Blogspace",
-    "Content-Intelligence-Agent": "Content-Intel",
+    "Content-Intelligence-Agent": "Content-Intelligence",
     "mern-blogging-website-avc": "mern-blogging",
     "OneStopMovie_avc": "OneStopMovie",
     "GPT3-react-frontend-": "GPT3-frontend",
