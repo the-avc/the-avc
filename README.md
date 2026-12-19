@@ -31,7 +31,7 @@
 <p><b>✦ BRIGHTEST STARS</b><br /><sub>what i'm building &amp; shipping</sub></p>
 
 <p align="center">
-  <img src="./assets/projects.svg" width="100%" alt="Featured projects: ThreatScope, Chatspace, RevRecovery-AI" />
+  <img src="./assets/projects.svg" width="100%" alt="Featured projects: ThreatScope, Chatspace, Blogspace" />
 </p>
 
 

@@ -42,9 +42,9 @@
       "live": "https://chatspace-avc.vercel.app"
     },
     {
-      "repo": "RevRecovery-AI",
-      "description": "Agent that detects revenue at risk and runs bounded recovery workflows.",
-      "live": null
+      "repo": "Blogspace-mern-website-avc",
+      "description": "Modern MERN blogging platform with a rich editor, auth, theme support and a responsive Tailwind UI.",
+      "live": "https://blogspace-mern-website-frontend.onrender.com"
     }
   ],
   "galaxy_labels": [

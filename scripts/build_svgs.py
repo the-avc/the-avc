@@ -158,22 +158,52 @@ def dot_matrix(avatar_bytes, cx, cy, radius, cells=80):
     return "".join(paths)
 
 
+def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14):
+    """One card-style button per profile (icon tile, site label, handle) with a passing shine.
+
+    Self-contained: every button carries its own gradient/clip ids, so this can be dropped into
+    any SVG. Driven entirely by the "profiles" list in profile.json.
+    """
+    out, px = [], x
+    for i, prof in enumerate(profiles):
+        site, handle = prof["site"], prof["handle"]
+        col = SITE_COLORS.get(site, PERI)
+        w = 66 + max(len(handle) * 9.2, len(site) * 7.0)
+        uid = f"pb{i}"
+        icon = (f'<image href="{icons[site]}" x="{px + 13}" y="{y + 13}" width="28" height="28"/>' if site in icons
+                else f'<circle cx="{px + 27}" cy="{y + h / 2}" r="7" fill="{col}"/>')
+        out.append(f'''<g class="fade" style="animation-delay:{delay + i * .12:.2f}s">
+      <defs>
+        <linearGradient id="{uid}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{col}" stop-opacity=".28"/><stop offset=".55" stop-color="#131a45" stop-opacity=".95"/><stop offset="1" stop-color="#0c1033"/></linearGradient>
+        <linearGradient id="{uid}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{col}"/><stop offset="1" stop-color="{col}" stop-opacity=".25"/></linearGradient>
+        <clipPath id="{uid}c"><rect x="{px}" y="{y}" width="{w:.0f}" height="{h}" rx="14"/></clipPath>
+      </defs>
+      <rect x="{px}" y="{y + 4}" width="{w:.0f}" height="{h}" rx="14" fill="{col}" opacity=".10"/>
+      <rect x="{px}" y="{y}" width="{w:.0f}" height="{h}" rx="14" fill="url(#{uid}f)" stroke="url(#{uid}s)" stroke-width="1.3"/>
+      <rect x="{px + 8}" y="{y + 8}" width="38" height="38" rx="10" fill="#070a1f" stroke="{col}" stroke-opacity=".35"/>
+      {icon}
+      <text x="{px + 56}" y="{y + 22}" class="pbsite" fill="{col}">{escape(site.upper())}</text>
+      <text x="{px + 56}" y="{y + 42}" class="pbhandle">{escape(handle)}</text>
+      <g clip-path="url(#{uid}c)"><rect class="shine" style="animation-delay:{3 + i * .35:.2f}s" x="{px - 60}" y="{y - 10}" width="34" height="{h + 20}" fill="#fff" opacity="0"/></g>
+    </g>''')
+        px += w + gap
+    return "".join(out)
+
+
+BUTTON_CSS = """
+    .pbsite {{ font-family: {mono}; font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px; }}
+    .pbhandle {{ font-family: {mono}; font-size: 15.5px; font-weight: 700; fill: #f4f6ff; }}
+    .shine {{ transform-box: fill-box; transform-origin: center; animation: shine 7s ease-in-out infinite; }}
+    @keyframes shine {{ 0% {{ opacity: 0; transform: skewX(-20deg) translateX(0); }} 4% {{ opacity: .16; }}
+      14% {{ opacity: .16; transform: skewX(-20deg) translateX(260px); }} 15%, 100% {{ opacity: 0; transform: skewX(-20deg) translateX(260px); }} }}
+""".format(mono=MONO)
+
+
 def header(data):
     W, H = 1200, 560
     cx, cy, R = 900, 248, 186
     user, repos, langs = data["user"], data["repos"], data["langs"]
-    pills, px = [], 70
-    for i, prof in enumerate(PROFILES):
-        site, handle = prof["site"], prof["handle"]
-        w = len(handle) * 8.4 + 54
-        col = SITE_COLORS.get(site, PERI)
-        pills.append(
-            f'<g class="fade" style="animation-delay:{1.9 + i * .12:.2f}s">'
-            f'<rect x="{px}" y="328" width="{w:.0f}" height="38" rx="19" fill="#11163a" stroke="{col}" stroke-opacity=".55"/>'
-            + (f'<image href="{data["icons"][site]}" x="{px + 9}" y="336" width="22" height="22"/>' if site in data["icons"]
-               else f'<circle cx="{px + 20}" cy="347" r="5" fill="{col}"/>') +
-            f'<text x="{px + 40}" y="352" class="pill">{escape(handle)}</text></g>')
-        px += w + 12
+    pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9)
     stats = [("REPOSITORIES", len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
@@ -211,7 +241,7 @@ def header(data):
     .hello {{ font-family: {MONO}; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
     .name {{ font-family: {PIXEL}; font-size: 60px; font-weight: 700; }}
     .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
-    .pill {{ font-family: {MONO}; font-size: 14px; font-weight: 700; fill: #e9edff; }}
+    {BUTTON_CSS}
     .lab {{ font-family: {MONO}; font-size: 10px; letter-spacing: 3px; fill: #6f79a8; }}
     .val {{ font-family: {SANS}; font-size: 30px; font-weight: 700; fill: #fff; }}
     .fade {{ opacity: 0; animation: fade .9s ease-out forwards; }}
@@ -247,14 +277,14 @@ def header(data):
     </g>
 
     <!-- identity text -->
-    <text x="70" y="140" class="hello fade" style="animation-delay:.6s">HELLO, WORLD. I'M</text>
+    <text x="70" y="104" class="hello fade" style="animation-delay:.6s">HELLO, WORLD. I'M</text>
     <g class="fade" style="animation-delay:1.1s">
-      <text x="72" y="214" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[0])}</text>
-      <text x="70" y="212" class="name" fill="url(#px)">{escape(name_parts[0])}</text>
-      <text x="72" y="286" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
-      <text x="70" y="284" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
+      <text x="72" y="176" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[0])}</text>
+      <text x="70" y="174" class="name" fill="url(#px)">{escape(name_parts[0])}</text>
+      <text x="72" y="248" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
+      <text x="70" y="246" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
     </g>
-    <text x="70" y="400" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
+    <text x="70" y="374" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
     {"".join(pills)}
 
     <path d="M70 440H{W - 70}" stroke="#232a55"/>
@@ -382,7 +412,6 @@ def galaxy(data):
     legend = "".join(
         f'<circle cx="40" cy="{282 + i * 24}" r="5" fill="{LANG_COLORS.get(n, PERI)}"/>'
         f'<text x="56" y="{286 + i * 24}" class="leg">{escape(n)}</text>'
-        f'<text x="290" y="{286 + i * 24}" text-anchor="end" class="pct">{max(1, round(s * 100))}%</text>'
         for i, (n, s) in enumerate(arms))
 
     write("galaxy.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%">
@@ -429,7 +458,7 @@ def galaxy(data):
     <text x="34" y="100" class="h">@{USER}</text>
     <text x="34" y="126" class="sub">{len(repos)} repositories · {len(langs)} languages</text>
     <text x="34" y="150" class="note">Each star is a repository, sized by its code.</text>
-    <text x="34" y="168" class="note">Each arm is a language, sized by its share.</text>
+    <text x="34" y="168" class="note">Each arm is a language.</text>
     <text x="34" y="254" class="k">ARMS</text>
     {legend}
     <text x="{W - 20}" y="{H - 16}" text-anchor="end" class="note">click to explore repositories ↗</text>

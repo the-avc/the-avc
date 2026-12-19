@@ -42,9 +42,9 @@
     <text x="34" y="100" class="h">@the-avc</text>
     <text x="34" y="126" class="sub">17 repositories · 10 languages</text>
     <text x="34" y="150" class="note">Each star is a repository, sized by its code.</text>
-    <text x="34" y="168" class="note">Each arm is a language, sized by its share.</text>
+    <text x="34" y="168" class="note">Each arm is a language.</text>
     <text x="34" y="254" class="k">ARMS</text>
-    <circle cx="40" cy="282" r="5" fill="#f37726"/><text x="56" y="286" class="leg">Jupyter Notebook</text><text x="290" y="286" text-anchor="end" class="pct">75%</text><circle cx="40" cy="306" r="5" fill="#4f8fe6"/><text x="56" y="310" class="leg">TypeScript</text><text x="290" y="310" text-anchor="end" class="pct">14%</text><circle cx="40" cy="330" r="5" fill="#f1e05a"/><text x="56" y="334" class="leg">JavaScript</text><text x="290" y="334" text-anchor="end" class="pct">7%</text><circle cx="40" cy="354" r="5" fill="#e34c26"/><text x="56" y="358" class="leg">HTML</text><text x="290" y="358" text-anchor="end" class="pct">3%</text>
+    <circle cx="40" cy="282" r="5" fill="#f37726"/><text x="56" y="286" class="leg">Jupyter Notebook</text><circle cx="40" cy="306" r="5" fill="#4f8fe6"/><text x="56" y="310" class="leg">TypeScript</text><circle cx="40" cy="330" r="5" fill="#f1e05a"/><text x="56" y="334" class="leg">JavaScript</text><circle cx="40" cy="354" r="5" fill="#e34c26"/><text x="56" y="358" class="leg">HTML</text>
     <text x="980" y="424" text-anchor="end" class="note">click to explore repositories ↗</text>
   </g>
   <rect x="0.5" y="0.5" width="999" height="439" rx="18" fill="none" stroke="#3b4290" stroke-opacity=".7"/>

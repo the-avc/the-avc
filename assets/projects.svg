@@ -71,18 +71,18 @@
     </g><g class="card" style="animation-delay:0.50s">
       <rect x="668.0" y="92" width="296.0" height="176" rx="12" fill="#0b0e26" fill-opacity=".82" stroke="#4b52a8" stroke-opacity=".75"/>
       <path d="M668.0 122H964.0" stroke="#4b52a8" stroke-opacity=".6"/>
-      <text x="684.0" y="111" class="tab">• RevRecovery-AI</text>
-      <circle cx="946.0" cy="107" r="4" fill="#8DA2FF"/>
-      <text x="684.0" y="152" class="title">RevRecovery-AI<tspan class="cur"> _</tspan></text>
-      <text x="684.0" y="174" class="desc">Agent that detects revenue at</text><text x="684.0" y="191" class="desc">risk and runs bounded recovery…</text>
+      <text x="684.0" y="111" class="tab">• Blogspace-mern-website-avc</text>
+      <circle class="pulse" cx="946.0" cy="107" r="4" fill="#3fb950"/>
+      <text x="684.0" y="152" class="title">Blogspace<tspan class="cur"> _</tspan></text>
+      <text x="684.0" y="174" class="desc">Modern MERN blogging platform</text><text x="684.0" y="191" class="desc">with a rich editor, auth, them…</text>
       <circle cx="918.0" cy="184" r="26" fill="none" stroke="#252a5c" stroke-width="7"/>
-      <circle class="ring" cx="918.0" cy="184" r="26" fill="none" stroke="#4f8fe6" stroke-width="7"
-        stroke-dasharray="135.6 163.4" transform="rotate(-90 918.0 184)"/>
-      <text x="918.0" y="188" text-anchor="middle" class="pct">83%</text>
+      <circle class="ring" cx="918.0" cy="184" r="26" fill="none" stroke="#f1e05a" stroke-width="7"
+        stroke-dasharray="158.5 163.4" transform="rotate(-90 918.0 184)"/>
+      <text x="918.0" y="188" text-anchor="middle" class="pct">97%</text>
       <rect x="684.0" y="210" width="86.0" height="20" rx="10" fill="#1a1f4d" stroke="#4b52a8"/>
-      <text x="727.0" y="224" text-anchor="middle" class="pill">TypeScript</text>
-      <text x="684.0" y="252" class="meta">updated 2w ago</text>
-      <text x="948.0" y="252" text-anchor="end" class="code">SOURCE</text>
+      <text x="727.0" y="224" text-anchor="middle" class="pill">JavaScript</text>
+      <text x="684.0" y="252" class="meta">updated 5d ago</text>
+      <text x="948.0" y="252" text-anchor="end" class="live">● LIVE</text>
     </g>
   </g>
   <rect x="0.5" y="0.5" width="999" height="301" rx="18" fill="none" stroke="#4b52a8" stroke-opacity=".8"/>
