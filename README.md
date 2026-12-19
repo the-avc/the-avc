@@ -158,7 +158,7 @@
   </tr>
 </table>
 
-<!-- <p align="center"><i>"Running to stay a hero..."</i></p> -->
+<p align="center"><i>"Running to stay a hero..."</i></p>
 
 <p align="center">
   <img src="./assets/footer-wave.svg" width="100%" alt="" />
