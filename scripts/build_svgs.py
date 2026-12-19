@@ -39,6 +39,7 @@ ROLE = CFG.get("role", "")
 LOCATION = CFG.get("location", "")
 STATUS = CFG.get("status", "")  # short line under the role in the header (leave empty to hide)
 TAGLINES = CFG.get("taglines", [])
+FOOTER = CFG.get("footer_text") or (TAGLINES[0] if TAGLINES else "")  # text on the footer wave
 PROFILES = CFG.get("profiles", [])
 DISPLAY = CFG.get("short_names", {})
 PROJECTS = [(p["repo"], p["description"], p.get("live")) for p in CFG.get("featured_projects", [])]
@@ -49,13 +50,19 @@ SITE_COLORS = {"LinkedIn": "#4a9eff", "LeetCode": "#ffa116", "Codeforces": "#4f9
 
 LANG_COLORS = {  # GitHub linguist colours, brightened slightly for dark backgrounds
     "Jupyter Notebook": "#f37726", "TypeScript": "#4f8fe6", "JavaScript": "#f1e05a", "HTML": "#e34c26",
-    "CSS": "#8a63d2", "Python": "#4b8bbe", "C++": "#f34b7d", "SCSS": "#c6538c", "PLpgSQL": "#5fa8d3",
+    "CSS": "#8a63d2", "Python": "#b48cff", "C++": "#f34b7d", "SCSS": "#c6538c", "PLpgSQL": "#5fa8d3",
+    "C#": "#3fb950", "PowerShell": "#2ec4d6", "C": "#a8b9cc", "Java": "#e76f00", "Go": "#00add8", "Rust": "#dea584",
+    "Kotlin": "#a97bff", "Dart": "#00b4ab", "Swift": "#f05138", "PHP": "#8892bf", "Ruby": "#e0115f",
+    "Shell": "#89e051", "Vue": "#41b883", "Svelte": "#ff3e00", "R": "#4a8fd8", "Lua": "#6a6aff",
 }
 
 VOID, STRUCT, PERI, ORANGE = "#05070D", "#334480", "#8DA2FF", "#ff7a3d"
-SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
-MONO = "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
-PIXEL = "'Courier New', Consolas, 'Liberation Mono', monospace"
+# fonts: set them in profile.json -> "fonts" (these are only the defaults)
+FONTS = CFG.get("fonts", {})
+SANS = FONTS.get("text") or "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+MONO = FONTS.get("labels") or "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
+PIXEL = FONTS.get("name") or "'Courier New', Consolas, 'Liberation Mono', monospace"
+NAME_SIZE = FONTS.get("name_size", 60)
 
 
 # ----------------------------------------------------------------------------- data
@@ -68,7 +75,7 @@ if "--cached" in sys.argv:
 
 
 def fetch(url, binary=False):
-    headers = {"User-Agent": "the-avc-readme"}
+    headers = {"User-Agent": f"{USER}-profile-readme"}
     if TOKEN and "api.github.com" in url:
         headers["Authorization"] = f"Bearer {TOKEN}"
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
@@ -133,11 +140,15 @@ def short(name):
 # ----------------------------------------------------------------------------- identity header
 def dot_matrix(avatar_bytes, cx, cy, radius, cells=80):
     """Avatar as a halftone grid of squares, grouped into brightness levels."""
-    from PIL import Image, ImageOps, ImageEnhance
+    from PIL import Image, ImageOps, ImageEnhance, ImageStat
 
     img = Image.open(io.BytesIO(avatar_bytes)).convert("L")
     img = ImageOps.fit(img, (cells, cells))
-    img = ImageEnhance.Contrast(img).enhance(1.35)
+    img = ImageOps.autocontrast(img, cutoff=2)
+    img = ImageEnhance.Contrast(img).enhance(1.25)
+    # adapt the tone curve to the picture: dark avatars are lifted, bright ones toned down
+    mean = max(0.05, min(0.95, ImageStat.Stat(img).mean[0] / 255))
+    gamma = max(0.45, min(2.0, math.log(0.4) / math.log(mean)))
     cell = 2 * radius / cells
     levels = {i: [] for i in range(1, 7)}
     for gy in range(cells):
@@ -146,7 +157,7 @@ def dot_matrix(avatar_bytes, cx, cy, radius, cells=80):
             y = cy - radius + (gy + .5) * cell
             if (x - cx) ** 2 + (y - cy) ** 2 > (radius - cell) ** 2:
                 continue
-            v = (img.getpixel((gx, gy)) / 255) ** 1.7
+            v = (img.getpixel((gx, gy)) / 255) ** gamma
             lvl = min(6, int(v * 6.99))
             if lvl:
                 levels[lvl].append((x, y))
@@ -240,7 +251,7 @@ def header(data):
     .mono {{ font-family: {MONO}; }}
     .tag {{ font-family: {MONO}; font-size: 11px; letter-spacing: 3px; fill: #5f6a9a; }}
     .hello {{ font-family: {MONO}; font-size: 13px; font-weight: 700; letter-spacing: 4px; fill: {ORANGE}; }}
-    .name {{ font-family: {PIXEL}; font-size: 60px; font-weight: 700; }}
+    .name {{ font-family: {PIXEL}; font-size: {NAME_SIZE}px; font-weight: 700; }}
     .role {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #e9edff; }}
     {BUTTON_CSS}
     .status {{ font-family: {MONO}; font-size: 12.5px; fill: #a9b6ff; letter-spacing: .3px; }}
@@ -266,7 +277,7 @@ def header(data):
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
     <g stroke="#1a2050" stroke-width="1" opacity="0.55">{grid}</g>
     {stars_bg(rng, W, H, 50)}
-    <text x="70" y="52" class="tag">THE-AVC / LIVING IDENTITY</text>
+    <text x="70" y="52" class="tag">{escape(USER.upper())} / LIVING IDENTITY</text>
     <text x="{W - 70}" y="52" class="tag" text-anchor="end">@{USER}</text>
 
     <!-- avatar disc -->
@@ -288,10 +299,10 @@ def header(data):
       <text x="72" y="248" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
       <text x="70" y="246" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
     </g>
-    <text x="70" y="374" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan></text>
+    <text x="70" y="374" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}{f'<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan>' if LOCATION else ""}</text>
     {f'<g class="fade" style="animation-delay:2.4s"><circle class="ping" cx="76" cy="403" r="7" fill="#3fb950" opacity=".25"/><circle cx="76" cy="403" r="4" fill="#3fb950"/><text x="90" y="407.5" class="status">{escape(STATUS)}</text></g>' if STATUS else ""}
-    {"".join(pills)}
 
+    {"".join(pills)}
     <path d="M70 440H{W - 70}" stroke="#232a55"/>
     {stat_svg}
   </g>
@@ -345,7 +356,7 @@ def galaxy(data):
         return (x + off[0], y + off[1], x + off[0] + g["w"], y + off[1] + g["h"])
 
     def hits(a, b):
-        return not (a[2] + 8 < b[0] or b[2] + 8 < a[0] or a[3] + 5 < b[1] or b[3] + 5 < a[1])
+        return not (a[2] + 3 < b[0] or b[2] + 3 < a[0] or a[3] + 2 < b[1] or b[3] + 2 < a[1])
 
     def layout(order_rng):
         """Place repos along their arms (shuffled order) and give each tag its best fixed offset."""
@@ -365,16 +376,18 @@ def galaxy(data):
                 stars.append(st_)
                 if r["name"] in GALAXY_LABELS:
                     name = short(r["name"])
-                    named.append(dict(st_, name=name, w=len(name) * 7.0 + 16, h=20))
+                    named.append(dict(st_, name=name, w=len(name) * 6.6 + 14, h=19))
         total, placed = 0, []
         for g in sorted(named, key=lambda g: -g["size"]):
             gap = g["size"] + 6
             options = [(gap, -g["h"] / 2), (-gap - g["w"], -g["h"] / 2), (gap, -g["h"] - 2), (gap, 2),
-                       (-gap - g["w"], -g["h"] - 2), (-gap - g["w"], 2), (-g["w"] / 2, -g["h"] - gap), (-g["w"] / 2, gap)]
+                       (-gap - g["w"], -g["h"] - 2), (-gap - g["w"], 2), (-g["w"] / 2, -g["h"] - gap), (-g["w"] / 2, gap),
+                       (gap, -g["h"] - 14), (gap, 14), (-gap - g["w"], -g["h"] - 14), (-gap - g["w"], 14),
+                       (-g["w"] / 2, -g["h"] - gap - 12), (-g["w"] / 2, gap + 12)]
 
             def cost(off):
                 c = 0
-                for s in range(0, steps, 2):
+                for s in range(steps):
                     b = box(g, off, s)
                     c += 3 * sum(hits(b, box(o, o["off"], s)) for o in placed)
                     c += 3 * (b[0] < 335 or b[2] > W - 6 or b[1] < 4 or b[3] > H - 4)
@@ -388,13 +401,15 @@ def galaxy(data):
     # try a few hundred arrangements and keep the one whose tags never collide (deterministic seed)
     search = random.Random(11)
     best = layout(None)
-    for _ in range(300):
+    for _ in range(1500):
         if best[0] == 0:
             break
         cand = layout(search)
         if cand[0] < best[0]:
             best = cand
     _, stars_, named = best
+    if best[0]:
+        print(f"  galaxy: name tags touch in {best[0] // 3} orbit step(s); fewer galaxy_labels would clear it")
 
     for st_ in stars_:
         cls = f"o{len(bodies)}"
@@ -410,8 +425,8 @@ def galaxy(data):
 
     tags = [
         f'<g class="{g["cls"]}"><g transform="translate({g["off"][0]:.1f} {g["off"][1]:.1f})">'
-        f'<rect width="{g["w"]:.1f}" height="{g["h"]}" rx="10" fill="#070a1f" fill-opacity=".9" stroke="{g["col"]}" stroke-opacity=".85"/>'
-        f'<text x="8" y="14.3" class="lbl">{escape(g["name"])}</text></g></g>'
+        f'<rect width="{g["w"]:.1f}" height="{g["h"]}" rx="9.5" fill="#070a1f" fill-opacity=".9" stroke="{g["col"]}" stroke-opacity=".85"/>'
+        f'<text x="7" y="13.6" class="lbl">{escape(g["name"])}</text></g></g>'
         for g in tags]
 
     legend = "".join(
@@ -440,7 +455,7 @@ def galaxy(data):
     .note {{ font-family: {SANS}; font-size: 11.5px; fill: #8a94c4; }}
     .leg {{ font-family: {SANS}; font-size: 13px; font-weight: 600; fill: #e8ecff; }}
     .pct {{ font-family: {MONO}; font-size: 11px; fill: #a9b6ff; }}
-    .lbl {{ font-family: {MONO}; font-size: 12px; font-weight: 700; fill: #ffffff; }}
+    .lbl {{ font-family: {MONO}; font-size: 11.3px; font-weight: 700; fill: #ffffff; }}
     .lbl2 {{ font-family: {MONO}; font-size: 10.5px; font-weight: 500; fill: #c9d0f5; }}
     .spin {{ transform-origin: 0 0; animation: spin {GALAXY_SECONDS}s linear infinite; }}
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
@@ -450,7 +465,7 @@ def galaxy(data):
   </style>
   <g clip-path="url(#card)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
-    {stars_bg(rng, W, H, 80)}
+    {stars_bg(rng, W, H, 170)}
     <ellipse cx="{cx}" cy="{cy}" rx="320" ry="160" fill="url(#neb)" transform="rotate({tilt} {cx} {cy})"/>
     <g transform="translate({cx} {cy}) rotate({tilt}) scale(1 {squash})"><g class="spin">{"".join(dust)}</g></g>
     <g class="breath"><ellipse cx="{cx}" cy="{cy}" rx="56" ry="28" fill="url(#core)" transform="rotate({tilt} {cx} {cy})"/>
@@ -641,7 +656,7 @@ def footer():
     </linearGradient>
   </defs>
   {"".join(paths)}
-  <text x="427" y="182" text-anchor="middle" font-family="{MONO}" font-size="12" letter-spacing="2" fill="#dbe2ff" opacity="0.85">RUNNING TO STAY A HERO...</text>
+  <text x="427" y="182" text-anchor="middle" font-family="{MONO}" font-size="12" letter-spacing="2" fill="#dbe2ff" opacity="0.85">{escape(FOOTER.upper())}</text>
 </svg>
 ''')
 

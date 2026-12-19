@@ -99,15 +99,15 @@
 <table align="center">
   <tr>
     <td align="center" width="170">
-      <a href="https://linkedin.com/in/aditya-vc"><img height="40" src="https://skillicons.dev/icons?i=linkedin" alt="LinkedIn" /></a>
+      <a href="https://www.linkedin.com/in/aditya-vc"><img height="40" src="https://skillicons.dev/icons?i=linkedin" alt="LinkedIn" /></a>
       <br /><b>LinkedIn</b><br /><sub>aditya-vc</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://leetcode.com/the_avc"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="LeetCode" /></a>
+      <a href="https://leetcode.com/u/the_avc/"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="LeetCode" /></a>
       <br /><b>LeetCode</b><br /><sub>the_avc</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://codeforces.com/profile/AVC369"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="Codeforces" /></a>
+      <a href="https://codeforces.com/profile/the_AVC"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="Codeforces" /></a>
       <br /><b>Codeforces</b><br /><sub>the_AVC</sub>
     </td>
     <td align="center" width="170">

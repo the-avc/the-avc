@@ -3,31 +3,43 @@
   "role": "Aspiring Software Developer",
   "location": "India",
   "status": "Currently learning MERN stack & DSA",
+  "fonts": {
+    "_comment": "Fonts must be installed on the viewer's computer (GitHub can't load web fonts into these images). Always end with a generic family: monospace, sans-serif or serif.",
+    "name": "'Courier New', Consolas, 'Liberation Mono', monospace",
+    "name_size": 60,
+    "labels": "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
+    "text": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+  },
   "taglines": [
     "Running to stay a hero...",
     "Building full-stack apps with MERN & TypeScript.",
     "Grinding DSA on LeetCode & Codeforces.",
     "Shipping AI agents that actually do things."
   ],
+  "footer_text": "Running to stay a hero...",
   "profiles": [
     {
       "site": "LinkedIn",
       "handle": "aditya-vc",
+      "url": "https://www.linkedin.com/in/aditya-vc",
       "icon": "https://skillicons.dev/icons?i=linkedin"
     },
     {
       "site": "LeetCode",
       "handle": "the_avc",
+      "url": "https://leetcode.com/u/the_avc/",
       "icon": "https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg"
     },
     {
       "site": "Codeforces",
-      "handle": "AVC369",
+      "handle": "the_AVC",
+      "url": "https://codeforces.com/profile/the_AVC",
       "icon": "https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg"
     },
     {
       "site": "GitHub",
       "handle": "the-avc",
+      "url": "https://github.com/the-avc",
       "icon": "https://skillicons.dev/icons?i=github"
     }
   ],
