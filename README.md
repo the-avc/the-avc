@@ -1,5 +1,6 @@
 <div align="center">
-  <img src="./assets/header-wave.svg" width="100%" alt="Aditya Vikram Chaudhary · Aspiring Software Developer" />
+  <img src="./assets/header-identity.svg" width="100%" alt="Hello, world. I'm Aditya Vikram Chaudhary" />
+  <br /><br />
 
   <img src="./assets/typing-tagline.svg" width="440" alt="Running to stay a hero..." />
   <br />
@@ -10,7 +11,7 @@
 
 ---
 
-<p><b>🔭 COSMIC TELEMETRY</b><br /><sub>repository star map</sub></p>
+<p><b>🔭 COSMIC TELEMETRY</b><br /><sub>every repository a star, every language an arm</sub></p>
 
 <p align="center">
   <a href="https://github.com/the-avc?tab=repositories">
@@ -22,18 +23,21 @@
 
 <p><b>✦ BRIGHTEST STARS</b><br /><sub>what i'm building &amp; shipping</sub></p>
 
-🌐  **[ThreatScope](https://threat-scope-seven.vercel.app):** 3D globe of Cloudflare Radar's DDoS attack data, tracing origin → target across L3 &amp; L7.<br />
+<p align="center">
+  <img src="./assets/projects.svg" width="100%" alt="Projects: ThreatScope, Chatspace, Blogspace, RevRecovery-AI, Content Intelligence Agent, Panacea" />
+</p>
 
-💬  **[Chatspace](https://chatspace-avc.vercel.app):** Real-time MERN chat with image messages, profiles, admin-controlled uploads and built-in AI.<br />
-
-📝  **[Blogspace](https://blogspace-mern-website-frontend.onrender.com):** Modern MERN blogging platform with a rich editor, auth and theme support.<br />
-
-💸  **[RevRecovery-AI](https://github.com/the-avc/RevRecovery-AI):** Agent that detects revenue at risk and runs bounded recovery workflows on failed payments.<br />
-
-🧠  **[Content Intelligence Agent](https://github.com/the-avc/Content-Intelligence-Agent):** Multi-agent editorial pipeline that researches, drafts and fact-checks its own output.<br />
-
-🏛️  **[Panacea](https://github.com/the-avc/Panacea):** Security-first, multi-tenant platform for secured-creditor enforcement under the SARFAESI Act.
-
+<p align="center">
+  <sub>
+    <b>▸ open:</b>&nbsp;
+    <a href="https://threat-scope-seven.vercel.app">ThreatScope</a> ·
+    <a href="https://chatspace-avc.vercel.app">Chatspace</a> ·
+    <a href="https://blogspace-mern-website-frontend.onrender.com">Blogspace</a> ·
+    <a href="https://github.com/the-avc/RevRecovery-AI">RevRecovery-AI</a> ·
+    <a href="https://github.com/the-avc/Content-Intelligence-Agent">Content Intelligence</a> ·
+    <a href="https://github.com/the-avc/Panacea">Panacea</a>
+  </sub>
+</p>
 
 ---
 
