@@ -40,30 +40,71 @@
 <p><b>⚙️ TECH STACK</b><br /><sub>tools i build with</sub></p>
 
 <!--
-  HOW TO ADD A TECH: find its id at https://skillicons.dev/#icons-list
-  and add it to the comma-separated list of the right row (e.g. ...?i=c,cpp,js,ts).
+  HOW TO ADD A TECH: find its id at https://github.com/tandpfun/skill-icons#icons-list
+  and copy one <img> line into the right row, changing the id after "?i=" and the
+  alt/title text (the title is the name shown when hovering the icon).
   To add a whole new category, copy one <tr>…</tr> row and rename it.
 -->
 <table align="center">
   <tr>
     <td align="right"><sub><b>LANGUAGES</b></sub></td>
-    <td><img height="40" src="https://skillicons.dev/icons?i=c,cpp,js,html,css" alt="C, C++, JavaScript, HTML, CSS" /></td>
+    <td>
+      <img height="40" src="https://skillicons.dev/icons?i=c" alt="C" title="C" />
+      <img height="40" src="https://skillicons.dev/icons?i=cpp" alt="C++" title="C++" />
+      <img height="40" src="https://skillicons.dev/icons?i=py" alt="Python" title="Python" />
+      <img height="40" src="https://skillicons.dev/icons?i=js" alt="JavaScript" title="JavaScript" />
+      <img height="40" src="https://skillicons.dev/icons?i=ts" alt="TypeScript" title="TypeScript" />
+      <img height="40" src="https://skillicons.dev/icons?i=html" alt="HTML" title="HTML" />
+      <img height="40" src="https://skillicons.dev/icons?i=css" alt="CSS" title="CSS" />
+      <img height="40" src="https://skillicons.dev/icons?i=latex" alt="LaTeX" title="LaTeX" />
+    </td>
   </tr>
   <tr>
     <td align="right"><sub><b>FRONTEND</b></sub></td>
-    <td><img height="40" src="https://skillicons.dev/icons?i=react,tailwind,threejs,vite" alt="React, Tailwind CSS, Three.js, Vite" /></td>
+    <td>
+      <img height="40" src="https://skillicons.dev/icons?i=react" alt="React" title="React" />
+      <img height="40" src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind CSS" title="Tailwind CSS" />
+      <img height="40" src="https://skillicons.dev/icons?i=threejs" alt="Three.js" title="Three.js" />
+      <img height="40" src="https://skillicons.dev/icons?i=vite" alt="Vite" title="Vite" />
+    </td>
   </tr>
   <tr>
     <td align="right"><sub><b>BACKEND</b></sub></td>
-    <td><img height="40" src="https://skillicons.dev/icons?i=nodejs,express,firebase" alt="Node.js, Express, Firebase" /></td>
+    <td>
+      <img height="40" src="https://skillicons.dev/icons?i=nodejs" alt="Node.js" title="Node.js" />
+      <img height="40" src="https://skillicons.dev/icons?i=express" alt="Express" title="Express" />
+      <img height="40" src="https://skillicons.dev/icons?i=firebase" alt="Firebase" title="Firebase" />
+      <img height="40" src="https://skillicons.dev/icons?i=supabase" alt="Supabase" title="Supabase" />
+      <img height="40" src="https://skillicons.dev/icons?i=prisma" alt="Prisma" title="Prisma" />
+    </td>
   </tr>
   <tr>
     <td align="right"><sub><b>DATABASES</b></sub></td>
-    <td><img height="40" src="https://skillicons.dev/icons?i=mongodb,mysql" alt="MongoDB, MySQL" /></td>
+    <td>
+      <img height="40" src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB" title="MongoDB" />
+      <img height="40" src="https://skillicons.dev/icons?i=mysql" alt="MySQL" title="MySQL" />
+      <img height="40" src="https://skillicons.dev/icons?i=postgres" alt="PostgreSQL" title="PostgreSQL" />
+    </td>
   </tr>
   <tr>
-    <td align="right"><sub><b>TOOLS &amp; CLOUD</b></sub></td>
-    <td><img height="40" src="https://skillicons.dev/icons?i=git,github,postman,vscode,npm,netlify" alt="Git, GitHub, Postman, VS Code, npm, Netlify" /></td>
+    <td align="right"><sub><b>CLOUD &amp; DEVOPS</b></sub></td>
+    <td>
+      <img height="40" src="https://skillicons.dev/icons?i=docker" alt="Docker" title="Docker" />
+      <img height="40" src="https://skillicons.dev/icons?i=linux" alt="Linux" title="Linux" />
+      <img height="40" src="https://skillicons.dev/icons?i=vercel" alt="Vercel" title="Vercel" />
+      <img height="40" src="https://skillicons.dev/icons?i=netlify" alt="Netlify" title="Netlify" />
+      <img height="40" src="https://skillicons.dev/icons?i=cloudflare" alt="Cloudflare" title="Cloudflare" />
+    </td>
+  </tr>
+  <tr>
+    <td align="right"><sub><b>TOOLS</b></sub></td>
+    <td>
+      <img height="40" src="https://skillicons.dev/icons?i=git" alt="Git" title="Git" />
+      <img height="40" src="https://skillicons.dev/icons?i=github" alt="GitHub" title="GitHub" />
+      <img height="40" src="https://skillicons.dev/icons?i=postman" alt="Postman" title="Postman" />
+      <img height="40" src="https://skillicons.dev/icons?i=vscode" alt="VS Code" title="VS Code" />
+      <img height="40" src="https://skillicons.dev/icons?i=npm" alt="npm" title="npm" />
+    </td>
   </tr>
 </table>
 
