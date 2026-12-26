@@ -1,14 +1,14 @@
 {
   "username": "the-avc",
-  "role": "Aspiring Software Developer",
+  "role": "Full-Stack & Backend Developer",
   "location": "India",
-  "status": "Currently learning MERN stack & DSA",
+  "status": "Final-year CSE @ IIT (ISM) Dhanbad",
   "fonts": {
     "_comment": "Fonts must be installed on the viewer's computer (GitHub can't load web fonts into these images). Always end with a generic family: monospace, sans-serif or serif.",
     "name": "'Courier New', Consolas, 'Liberation Mono', monospace",
     "name_size": 60,
     "hello_size": 15,
-    "role_size": 16,
+    "role_size": 15,
     "labels": "'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
     "text": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
     "_sizes": "Sizes in px. Safe ranges: name_size 50-68, hello_size 11-18, role_size 13-20 (bigger can run into the avatar or the buttons)."
@@ -22,7 +22,7 @@
   "footer_text": "Running to stay a hero...",
   "count_forks": true,
   "portfolio": {
-    "url": "https://the-avc.github.io",
+    "url": "https://adityavc.vercel.app",
     "icon": "assets/icon-portfolio.svg"
   },
   "tech_stack": {
