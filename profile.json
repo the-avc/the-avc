@@ -21,6 +21,18 @@
   ],
   "footer_text": "Running to stay a hero...",
   "count_forks": true,
+  "portfolio": {
+    "url": "https://the-avc.github.io",
+    "icon": "assets/icon-portfolio.svg"
+  },
+  "tech_stack": {
+    "languages": ["c", "cpp", "py", "js", "ts", "html", "css", "latex"],
+    "frontend": ["react", "tailwind", "threejs", "vite"],
+    "backend": ["nodejs", "express", "firebase", "supabase", "prisma"],
+    "databases": ["mongodb", "mysql", "postgres"],
+    "cloud": ["docker", "linux", "vercel", "netlify", "cloudflare"],
+    "tools": ["git", "github", "postman", "vscode", "npm"]
+  },
   "profiles": [
     {
       "site": "LinkedIn",

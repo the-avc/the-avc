@@ -41,13 +41,15 @@ STATUS = CFG.get("status", "")  # short line under the role in the header (leave
 TAGLINES = CFG.get("taglines", [])
 FOOTER = CFG.get("footer_text") or (TAGLINES[0] if TAGLINES else "")  # text on the footer wave
 PROFILES = CFG.get("profiles", [])
+PORTFOLIO = CFG.get("portfolio") or {}  # highlighted button in the header (remove its "url" to hide)
+TECH = CFG.get("tech_stack", {})  # row name -> skillicons.dev ids, one image per row
 DISPLAY = CFG.get("short_names", {})
 PROJECTS = [(p["repo"], p["description"], p.get("live")) for p in CFG.get("featured_projects", [])]
 COUNT_FORKS = CFG.get("count_forks", False)  # header repo count: true = all public repos incl. forks
 GALAXY_SECONDS = CFG.get("galaxy_seconds_per_turn", 100)
 GALAXY_LABELS = CFG.get("galaxy_labels", [])
 SITE_COLORS = {"LinkedIn": "#4a9eff", "LeetCode": "#ffa116", "Codeforces": "#4f9cf9", "GitHub": "#e6edf3",
-               "X": "#e6edf3", "Twitter": "#1d9bf0", "Email": "#8DA2FF", "Portfolio": "#8DA2FF"}
+               "X": "#e6edf3", "Twitter": "#1d9bf0", "Email": "#8DA2FF", "Portfolio": "#ff7a3d"}
 
 LANG_COLORS = {  # GitHub linguist colours, brightened slightly for dark backgrounds
     "Jupyter Notebook": "#f37726", "TypeScript": "#4f8fe6", "JavaScript": "#f1e05a", "HTML": "#e34c26",
@@ -92,6 +94,14 @@ def get(url, raw=False):
     return CACHE[url] if raw else json.loads(CACHE[url])
 
 
+def load_icon(src):
+    """Icon from the web, or from a file in this repo (e.g. assets/icon-portfolio.svg)."""
+    svg = get(src, raw=True) if "://" in src else (ROOT / src).read_text(encoding="utf-8")
+    if "<svg" not in svg[:2000]:
+        raise OSError(f"{src} is not an SVG")
+    return svg.strip()
+
+
 def collect():
     user = get(f"https://api.github.com/users/{USER}")
     repos = [r for r in get(f"https://api.github.com/users/{USER}/repos?per_page=100") if not r["fork"]]
@@ -112,10 +122,12 @@ def collect():
     total = sum(int(n) for n in re.findall(r">(\d+) contributions? on ", page))
     avatar = fetch(user["avatar_url"] + "&s=460", binary=True)
     icons = {}
-    for prof in PROFILES:
+    for prof in PROFILES + [dict(PORTFOLIO, site="Portfolio")]:
         if prof.get("icon"):
             try:
-                svg_text = get(prof["icon"], raw=True)
+                svg_text = load_icon(prof["icon"])
+                if "://" in prof["icon"]:  # local copy, so the README needs no third-party server
+                    write(f"icon-{prof['site'].lower()}.svg", svg_text)
                 icons[prof["site"]] = "data:image/svg+xml;base64," + base64.b64encode(svg_text.encode()).decode()
             except (urllib.error.URLError, OSError):
                 print(f"! could not fetch the {prof['site']} icon; using a dot instead")
@@ -127,13 +139,29 @@ def write(name, svg):
     print(f"wrote assets/{name} ({len(svg.encode()) // 1024} KB)")
 
 
+def dots(points, rng, phases=4):
+    """Draw many (x, y, r, colour, opacity, twinkles) dots as a few paths instead of one element each.
+
+    Dots sharing a look become one path of round-capped zero-length strokes, and twinkling dots
+    share a few animations. Looks the same, but is far lighter for the browser. Opacity is set
+    on the strokes, never on a group: fading a group tints the background in Chrome.
+    """
+    looks = {}
+    for x, y, r, col, op, twinkles in points:
+        phase = rng.randrange(phases) if twinkles else -1
+        op = .8 if twinkles else min((.25, .45, .65, .85), key=lambda o: abs(o - op))
+        looks.setdefault((phase, col, r, op), []).append(f"M{x:.1f} {y:.1f}h0")
+    out = []
+    for (phase, col, r, op), d in looks.items():
+        anim = (f'<animate attributeName="stroke-opacity" values="{op};.12;{op}" dur="{3 + phase:.1f}s" '
+                f'begin="{-phase * 1.1:.1f}s" repeatCount="indefinite"/>') if phase >= 0 else ""
+        out.append(f'<path d="{"".join(d)}" stroke="{col}" stroke-width="{2 * r:.1f}" stroke-opacity="{op}">{anim}</path>')
+    return f'<g fill="none" stroke-linecap="round">{"".join(out)}</g>'
+
+
 def stars_bg(rng, w, h, n, y0=0):
-    return "".join(
-        f'<circle cx="{rng.uniform(4, w - 4):.0f}" cy="{rng.uniform(y0 + 4, h - 4):.0f}" r="{rng.choice([0.5, 0.8, 1.1])}" '
-        f'fill="#fff" opacity="{rng.uniform(.15, .7):.2f}">'
-        + (f'<animate attributeName="opacity" values="0.7;0.1;0.7" dur="{rng.uniform(3, 7):.1f}s" '
-           f'begin="{rng.uniform(0, 5):.1f}s" repeatCount="indefinite"/>' if rng.random() < .45 else "")
-        + "</circle>" for _ in range(n))
+    return dots([(rng.uniform(4, w - 4), rng.uniform(y0 + 4, h - 4), rng.choice([0.5, 0.8, 1.1]), "#fff",
+                  rng.uniform(.15, .7), rng.random() < .45) for _ in range(n)], rng)
 
 
 def short(name):
@@ -202,7 +230,7 @@ def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14, max_width=No
         uid = f"pb{i}"
         icon = (f'<image href="{icons[site]}" x="{px + 13}" y="{y + 13}" width="28" height="28"/>' if site in icons
                 else f'<circle cx="{px + 27}" cy="{y + h / 2}" r="7" fill="{col}"/>')
-        out.append(f'''<g class="fade" style="animation-delay:{delay + i * .12:.2f}s">
+        out.append(f'''<g class="fade" style="animation-delay:{delay + i * .06:.2f}s">
       <defs>
         <linearGradient id="{uid}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{col}" stop-opacity=".28"/><stop offset=".55" stop-color="#131a45" stop-opacity=".95"/><stop offset="1" stop-color="#0c1033"/></linearGradient>
         <linearGradient id="{uid}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{col}"/><stop offset="1" stop-color="{col}" stop-opacity=".25"/></linearGradient>
@@ -217,7 +245,7 @@ def profile_buttons(profiles, icons, x, y, delay=0.0, h=54, gap=14, max_width=No
       <g clip-path="url(#{uid}c)"><rect class="shine" style="animation-delay:{3 + i * .35:.2f}s" x="{px - 60}" y="{y - 10}" width="34" height="{h + 20}" fill="#fff" opacity="0"/></g>
     </g>''')
         px += w + gap
-    return "".join(out)
+    return "".join(out), px - gap
 
 
 BUTTON_CSS = """
@@ -229,11 +257,36 @@ BUTTON_CSS = """
 """.format(mono=MONO)
 
 
+def portfolio_button(icons, right, y, max_width, delay, h=54):
+    """Portfolio button, right-aligned; the address shrinks to fit so a longer domain still works."""
+    if not PORTFOLIO.get("url"):
+        return ""
+    label = PORTFOLIO.get("label") or re.sub(r"^https?://(www\.)?|/$", "", PORTFOLIO["url"])
+    fs = min(13.5, (max_width - 68) / (len(label) * .6))
+    w = 54 + max(len(label) * fs * .6, 100) + 14
+    x, col = right - w, SITE_COLORS["Portfolio"]
+    icon = f'<image href="{icons["Portfolio"]}" x="{x + 11:.1f}" y="{y + 11}" width="32" height="32"/>' if "Portfolio" in icons else ""
+    return f'''<g class="fade" style="animation-delay:{delay}s">
+      <defs>
+        <linearGradient id="pff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{col}" stop-opacity=".30"/><stop offset=".6" stop-color="#2a1d4d" stop-opacity=".95"/><stop offset="1" stop-color="#131a45"/></linearGradient>
+        <linearGradient id="pfs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{col}"/><stop offset="1" stop-color="#7c5cff"/></linearGradient>
+        <clipPath id="pfc"><rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="14"/></clipPath>
+      </defs>
+      <rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="14" fill="url(#pff)" stroke="url(#pfs)" stroke-width="1.6"/>
+      {icon}
+      <text x="{x + 54:.1f}" y="{y + 22}" class="pbsite" fill="{col}">PORTFOLIO</text>
+      <text x="{x + 54:.1f}" y="{y + 42}" class="pbhandle" style="font-size:{fs:.1f}px">{escape(label)}</text>
+      <path d="M{x + w - 23:.1f} {y + 21}l8 -8m-6.5 0h6.5v6.5" fill="none" stroke="{col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <g clip-path="url(#pfc)"><rect class="shine" style="animation-delay:2.2s" x="{x - 60:.1f}" y="{y - 10}" width="34" height="{h + 20}" fill="#fff" opacity="0"/></g>
+    </g>'''
+
+
 def header(data):
     W, H = 1200, 560
     cx, cy, R = 900, 248, 186
     user, repos, langs = data["user"], data["repos"], data["langs"]
-    pills = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=1.9, max_width=615)
+    pills, row_end = profile_buttons(PROFILES, data["icons"], x=70, y=280, delay=.5, max_width=615)
+    portfolio = portfolio_button(data["icons"], right=max(650, row_end), y=350, max_width=210, delay=.7)
     stats = [("REPOSITORIES", user["public_repos"] if COUNT_FORKS else len(repos)), ("LANGUAGES", len(langs)),
              ("CONTRIBUTIONS", data["contributions"]), ("FOLLOWERS", user["followers"])]
     grid = "".join(f'<path d="M{x} 0V{H}" />' for x in range(0, W, 40)) + \
@@ -241,7 +294,7 @@ def header(data):
     stat_svg = ""
     for i, (label, val) in enumerate(stats):
         x = 70 + i * 270
-        stat_svg += (f'<g class="fade" style="animation-delay:{2.4 + i * .15:.2f}s">'
+        stat_svg += (f'<g class="fade" style="animation-delay:{.7 + i * .06:.2f}s">'
                      f'<text x="{x}" y="478" class="lab">{label}</text>'
                      f'<text x="{x}" y="518" class="val">{val:,}</text>'
                      f'<circle cx="{x + 228}" cy="474" r="3" fill="{ORANGE}"/></g>')
@@ -277,16 +330,16 @@ def header(data):
     @keyframes ping {{ 0% {{ transform: scale(.6); opacity: .5; }} 100% {{ transform: scale(1.8); opacity: 0; }} }}
     .lab {{ font-family: {MONO}; font-size: 10px; letter-spacing: 3px; fill: #6f79a8; }}
     .val {{ font-family: {SANS}; font-size: 30px; font-weight: 700; fill: #fff; }}
-    .fade {{ opacity: 0; animation: fade .9s ease-out forwards; }}
+    .fade {{ opacity: 0; animation: fade .5s ease-out forwards; }}
     @keyframes fade {{ from {{ opacity: 0; transform: translateY(8px); }} to {{ opacity: 1; transform: none; }} }}
     .spin {{ transform-origin: {cx}px {cy}px; animation: spin 30s linear infinite; }}
     .spinr {{ transform-origin: {cx}px {cy}px; animation: spin 50s linear infinite reverse; }}
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
-    .unveil {{ transform-box: fill-box; transform-origin: top; animation: unveil 2.2s .2s cubic-bezier(.4,0,.2,1) both; }}
+    .unveil {{ transform-box: fill-box; transform-origin: top; animation: unveil 1.2s .1s cubic-bezier(.4,0,.2,1) both; }}
     @keyframes unveil {{ from {{ transform: scaleY(0); }} to {{ transform: scaleY(1); }} }}
-    .scan {{ animation: scan 7s .2s cubic-bezier(.4,0,.2,1) infinite; }}
-    @keyframes scan {{ 0% {{ transform: translateY(0); opacity: 1; }} 31% {{ transform: translateY({2 * R}px); opacity: 1; }}
-      36% {{ transform: translateY({2 * R}px); opacity: 0; }} 60% {{ transform: translateY(0); opacity: 0; }}
+    .scan {{ animation: scan 7s .1s cubic-bezier(.4,0,.2,1) infinite; }}
+    @keyframes scan {{ 0% {{ transform: translateY(0); opacity: 1; }} 17% {{ transform: translateY({2 * R}px); opacity: 1; }}
+      22% {{ transform: translateY({2 * R}px); opacity: 0; }} 60% {{ transform: translateY(0); opacity: 0; }}
       66% {{ transform: translateY(0); opacity: 1; }} 100% {{ transform: translateY({2 * R}px); opacity: 1; }} }}
     .flick {{ animation: flick 6s steps(1) infinite; }}
     @keyframes flick {{ 0%, 92%, 96%, 100% {{ opacity: 1; }} 94% {{ opacity: .45; }} }}
@@ -310,17 +363,18 @@ def header(data):
     </g>
 
     <!-- identity text -->
-    <text x="70" y="104" class="hello fade" style="animation-delay:.6s">HELLO, WORLD. I'M</text>
-    <g class="fade" style="animation-delay:1.1s">
+    <text x="70" y="104" class="hello fade" style="animation-delay:.1s">HELLO, WORLD. I'M</text>
+    <g class="fade" style="animation-delay:.25s">
       <text x="72" y="176" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[0])}</text>
       <text x="70" y="174" class="name" fill="url(#px)">{escape(name_parts[0])}</text>
       <text x="72" y="248" class="name" fill="url(#px2)" opacity="0.35">{escape(name_parts[-1])}</text>
       <text x="70" y="246" class="name" fill="url(#px)">{escape(name_parts[-1])}</text>
     </g>
-    <text x="70" y="374" class="role fade" style="animation-delay:1.7s">{escape(ROLE)}{f'<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan>' if LOCATION else ""}</text>
-    {f'<g class="fade" style="animation-delay:2.4s"><circle class="ping" cx="76" cy="403" r="7" fill="#3fb950" opacity=".25"/><circle cx="76" cy="403" r="4" fill="#3fb950"/><text x="90" y="407.5" class="status">{escape(STATUS)}</text></g>' if STATUS else ""}
+    <text x="70" y="374" class="role fade" style="animation-delay:.5s">{escape(ROLE)}{f'<tspan fill="#8a94c4" font-weight="400">  ·  {escape(LOCATION)}</tspan>' if LOCATION else ""}</text>
+    {f'<g class="fade" style="animation-delay:.6s"><circle class="ping" cx="76" cy="403" r="7" fill="#3fb950" opacity=".25"/><circle cx="76" cy="403" r="4" fill="#3fb950"/><text x="90" y="407.5" class="status">{escape(STATUS)}</text></g>' if STATUS else ""}
 
-    {"".join(pills)}
+    {pills}
+    {portfolio}
     <path d="M70 440H{W - 70}" stroke="#232a55"/>
     {stat_svg}
   </g>
@@ -355,17 +409,15 @@ def galaxy(data):
             j = 0.10 + 0.08 * t
             r = 24 + t * R + rng.uniform(-j, j) * 40
             th = base + t * turns + rng.uniform(-j, j)
-            tw = (f'<animate attributeName="opacity" values=".9;.15;.9" dur="{rng.uniform(2.5, 6):.1f}s" '
-                  f'begin="{rng.uniform(0, 5):.1f}s" repeatCount="indefinite"/>') if rng.random() < .15 else ""
-            dust.append(f'<circle cx="{r * math.cos(th):.1f}" cy="{r * math.sin(th):.1f}" r="{rng.choice([0.9, 1.2, 1.6, 2.1])}" '
-                        f'fill="{col}" opacity="{rng.uniform(.35, .95):.2f}">{tw}</circle>')
+            dust.append((r * math.cos(th), r * math.sin(th), rng.choice([0.9, 1.2, 1.6, 2.1]), col,
+                         rng.uniform(.35, .95), rng.random() < .15))
 
     # repositories: stars on their language's arm, sized by code, orbiting with the dust
     arm_of = {lang: k for k, (lang, _) in enumerate(arms)}
     by_arm = {}
     for r in sorted(repos, key=lambda r: -sum(per_repo.get(r["name"], {}).values())):
         by_arm.setdefault(arm_of.get(r["language"], len(arms) - 1), []).append(r)
-    css, bodies, tags = [], [], []
+    bodies, tags = [], []
     steps = 72
 
     # Name tags are fixed to their dot (same orbit class, constant offset), so they never wander.
@@ -390,7 +442,7 @@ def galaxy(data):
                 code = sum(per_repo.get(r["name"], {}).values())
                 size = 2.6 + 1.5 * math.log10(code / 1000 + 1)
                 path = [screen(rad, th0 + 2 * math.pi * s / steps) for s in range(steps + 1)]
-                st_ = dict(r=r, size=size, col=LANG_COLORS.get(r["language"], PERI), path=path)
+                st_ = dict(r=r, rad=rad, th0=th0, size=size, col=LANG_COLORS.get(r["language"], PERI), path=path)
                 stars.append(st_)
                 if r["name"] in GALAXY_LABELS:
                     name = short(r["name"])
@@ -429,23 +481,22 @@ def galaxy(data):
     if best[0]:
         print(f"  galaxy: name tags touch in {best[0] // 3} orbit step(s); fewer galaxy_labels would clear it")
 
-    for st_ in stars_:
-        cls = f"o{len(bodies)}"
-        st_["cls"] = cls
-        frames = " ".join(f"{100 * s / steps:.2f}%{{transform:translate({x:.1f}px,{y:.1f}px)}}"
-                          for s, (x, y) in enumerate(st_["path"]))
-        css.append(f"@keyframes {cls}{{{frames}}} .{cls}{{animation:{cls} {GALAXY_SECONDS}s linear infinite}}")
-        bodies.append(
-            f'<g class="{cls}"><circle r="{st_["size"] * 2.4:.1f}" fill="{st_["col"]}" opacity="0.18"/>'
-            f'<circle r="{st_["size"]:.1f}" fill="{st_["col"]}" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/></g>')
-    cls_of = {st_["r"]["name"]: st_["cls"] for st_ in stars_}
-    tags = [dict(g, cls=cls_of[g["r"]["name"]]) for g in named]
+    def orbit(g, inner):
+        """Carry `inner` around the tilted ellipse while keeping it upright (rotate, then undo the rotation)."""
+        x, y = g["rad"] * math.cos(g["th0"]), g["rad"] * math.sin(g["th0"])
+        return (f'<g transform="translate({cx} {cy}) rotate({tilt}) scale(1 {squash})"><g class="spin">'
+                f'<g transform="translate({x:.2f} {y:.2f})"><g class="unspin">'
+                f'<g transform="scale(1 {1 / squash:.5f}) rotate({-tilt})">{inner}</g></g></g></g></g>')
 
-    tags = [
-        f'<g class="{g["cls"]}"><g transform="translate({g["off"][0]:.1f} {g["off"][1]:.1f})">'
+    for st_ in stars_:
+        bodies.append(orbit(
+            st_,
+            f'<circle r="{st_["size"] * 2.4:.1f}" fill="{st_["col"]}" opacity="0.18"/>'
+            f'<circle r="{st_["size"]:.1f}" fill="{st_["col"]}" stroke="#fff" stroke-opacity=".7" stroke-width=".8"/>'))
+    tags = [orbit(g,
+        f'<g transform="translate({g["off"][0]:.1f} {g["off"][1]:.1f})">'
         f'<rect width="{g["w"]:.1f}" height="{g["h"]}" rx="9.5" fill="#070a1f" fill-opacity=".9" stroke="{g["col"]}" stroke-opacity=".85"/>'
-        f'<text x="7" y="13.6" class="lbl">{escape(g["name"])}</text></g></g>'
-        for g in tags]
+        f'<text x="7" y="13.6" class="lbl">{escape(g["name"])}</text></g>') for g in named]
 
     legend = "".join(
         f'<circle cx="40" cy="{282 + i * 24}" r="5" fill="{LANG_COLORS.get(n, PERI)}"/>'
@@ -477,15 +528,15 @@ def galaxy(data):
     .lbl2 {{ font-family: {MONO}; font-size: 10.5px; font-weight: 500; fill: #c9d0f5; }}
     .spin {{ transform-origin: 0 0; animation: spin {GALAXY_SECONDS}s linear infinite; }}
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
+    .unspin {{ transform-origin: 0 0; animation: spin {GALAXY_SECONDS}s linear infinite reverse; }}
     .breath {{ transform-origin: {cx}px {cy}px; animation: b 6s ease-in-out infinite; }}
     @keyframes b {{ 50% {{ transform: scale(1.1); opacity: .8; }} }}
-    {" ".join(css)}
   </style>
   <g clip-path="url(#card)">
     <rect width="{W}" height="{H}" fill="url(#bg)"/>
     {stars_bg(rng, W, H, 170)}
     <ellipse cx="{cx}" cy="{cy}" rx="320" ry="160" fill="url(#neb)" transform="rotate({tilt} {cx} {cy})"/>
-    <g transform="translate({cx} {cy}) rotate({tilt}) scale(1 {squash})"><g class="spin">{"".join(dust)}</g></g>
+    <g transform="translate({cx} {cy}) rotate({tilt}) scale(1 {squash})"><g class="spin">{dots(dust, rng)}</g></g>
     <g class="breath"><ellipse cx="{cx}" cy="{cy}" rx="56" ry="28" fill="url(#core)" transform="rotate({tilt} {cx} {cy})"/>
       <circle cx="{cx}" cy="{cy}" r="5" fill="#fff"/></g>
     {"".join(bodies)}
@@ -679,6 +730,16 @@ def footer():
 ''')
 
 
+# ----------------------------------------------------------------------------- tech stack rows
+def tech_stack():
+    """One image per tech row. If skillicons.dev is down, the previous image simply stays."""
+    for row, ids in TECH.items():
+        try:
+            write(f"tech-{row}.svg", load_icon(f"https://skillicons.dev/icons?i={','.join(ids)}&perline=50"))
+        except OSError as err:
+            print(f"! could not refresh tech-{row}.svg ({err}); keeping the old one")
+
+
 if __name__ == "__main__":
     data = collect()
     header(data)
@@ -686,3 +747,4 @@ if __name__ == "__main__":
     projects(data)
     tagline()
     footer()
+    tech_stack()

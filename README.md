@@ -6,7 +6,8 @@
     from GitHub. A GitHub Action rebuilds them daily and whenever profile.json changes.
 -->
 <div align="center">
-  <img src="./assets/header-identity.svg" width="100%" alt="Hello, world. I'm Aditya Vikram Chaudhary" />
+  <!-- PORTFOLIO LINK: also update it in "FIND ME ON" below and in profile.json -->
+  <a href="https://the-avc.github.io"><img src="./assets/header-identity.svg" width="100%" alt="Hello, world. I'm Aditya Vikram Chaudhary. Visit my portfolio" /></a>
   <br /><br />
 
   <img src="./assets/typing-tagline.svg" width="440" alt="Running to stay a hero..." />
@@ -41,70 +42,35 @@
 
 <!--
   HOW TO ADD A TECH: find its id at https://github.com/tandpfun/skill-icons#icons-list
-  and copy one <img> line into the right row, changing the id after "?i=" and the
-  alt/title text (the title is the name shown when hovering the icon).
-  To add a whole new category, copy one <tr>…</tr> row and rename it.
+  and add it to the right row of "tech_stack" in profile.json, then add its name to the
+  alt/title text here. The GitHub Action rebuilds the row image. Each row is one image
+  stored in this repo, so the page doesn't wait on dozens of third-party requests.
+  To add a whole new category, add a row in profile.json and copy one <tr>…</tr> here.
 -->
 <table align="center">
   <tr>
     <td align="right"><sub><b>LANGUAGES</b></sub></td>
-    <td>
-      <img height="40" src="https://skillicons.dev/icons?i=c" alt="C" title="C" />
-      <img height="40" src="https://skillicons.dev/icons?i=cpp" alt="C++" title="C++" />
-      <img height="40" src="https://skillicons.dev/icons?i=py" alt="Python" title="Python" />
-      <img height="40" src="https://skillicons.dev/icons?i=js" alt="JavaScript" title="JavaScript" />
-      <img height="40" src="https://skillicons.dev/icons?i=ts" alt="TypeScript" title="TypeScript" />
-      <img height="40" src="https://skillicons.dev/icons?i=html" alt="HTML" title="HTML" />
-      <img height="40" src="https://skillicons.dev/icons?i=css" alt="CSS" title="CSS" />
-      <img height="40" src="https://skillicons.dev/icons?i=latex" alt="LaTeX" title="LaTeX" />
-    </td>
+    <td><img height="40" src="./assets/tech-languages.svg" alt="C, C++, Python, JavaScript, TypeScript, HTML, CSS, LaTeX" title="C, C++, Python, JavaScript, TypeScript, HTML, CSS, LaTeX" /></td>
   </tr>
   <tr>
     <td align="right"><sub><b>FRONTEND</b></sub></td>
-    <td>
-      <img height="40" src="https://skillicons.dev/icons?i=react" alt="React" title="React" />
-      <img height="40" src="https://skillicons.dev/icons?i=tailwind" alt="Tailwind CSS" title="Tailwind CSS" />
-      <img height="40" src="https://skillicons.dev/icons?i=threejs" alt="Three.js" title="Three.js" />
-      <img height="40" src="https://skillicons.dev/icons?i=vite" alt="Vite" title="Vite" />
-    </td>
+    <td><img height="40" src="./assets/tech-frontend.svg" alt="React, Tailwind CSS, Three.js, Vite" title="React, Tailwind CSS, Three.js, Vite" /></td>
   </tr>
   <tr>
     <td align="right"><sub><b>BACKEND</b></sub></td>
-    <td>
-      <img height="40" src="https://skillicons.dev/icons?i=nodejs" alt="Node.js" title="Node.js" />
-      <img height="40" src="https://skillicons.dev/icons?i=express" alt="Express" title="Express" />
-      <img height="40" src="https://skillicons.dev/icons?i=firebase" alt="Firebase" title="Firebase" />
-      <img height="40" src="https://skillicons.dev/icons?i=supabase" alt="Supabase" title="Supabase" />
-      <img height="40" src="https://skillicons.dev/icons?i=prisma" alt="Prisma" title="Prisma" />
-    </td>
+    <td><img height="40" src="./assets/tech-backend.svg" alt="Node.js, Express, Firebase, Supabase, Prisma" title="Node.js, Express, Firebase, Supabase, Prisma" /></td>
   </tr>
   <tr>
     <td align="right"><sub><b>DATABASES</b></sub></td>
-    <td>
-      <img height="40" src="https://skillicons.dev/icons?i=mongodb" alt="MongoDB" title="MongoDB" />
-      <img height="40" src="https://skillicons.dev/icons?i=mysql" alt="MySQL" title="MySQL" />
-      <img height="40" src="https://skillicons.dev/icons?i=postgres" alt="PostgreSQL" title="PostgreSQL" />
-    </td>
+    <td><img height="40" src="./assets/tech-databases.svg" alt="MongoDB, MySQL, PostgreSQL" title="MongoDB, MySQL, PostgreSQL" /></td>
   </tr>
   <tr>
     <td align="right"><sub><b>CLOUD &amp; DEVOPS</b></sub></td>
-    <td>
-      <img height="40" src="https://skillicons.dev/icons?i=docker" alt="Docker" title="Docker" />
-      <img height="40" src="https://skillicons.dev/icons?i=linux" alt="Linux" title="Linux" />
-      <img height="40" src="https://skillicons.dev/icons?i=vercel" alt="Vercel" title="Vercel" />
-      <img height="40" src="https://skillicons.dev/icons?i=netlify" alt="Netlify" title="Netlify" />
-      <img height="40" src="https://skillicons.dev/icons?i=cloudflare" alt="Cloudflare" title="Cloudflare" />
-    </td>
+    <td><img height="40" src="./assets/tech-cloud.svg" alt="Docker, Linux, Vercel, Netlify, Cloudflare" title="Docker, Linux, Vercel, Netlify, Cloudflare" /></td>
   </tr>
   <tr>
     <td align="right"><sub><b>TOOLS</b></sub></td>
-    <td>
-      <img height="40" src="https://skillicons.dev/icons?i=git" alt="Git" title="Git" />
-      <img height="40" src="https://skillicons.dev/icons?i=github" alt="GitHub" title="GitHub" />
-      <img height="40" src="https://skillicons.dev/icons?i=postman" alt="Postman" title="Postman" />
-      <img height="40" src="https://skillicons.dev/icons?i=vscode" alt="VS Code" title="VS Code" />
-      <img height="40" src="https://skillicons.dev/icons?i=npm" alt="npm" title="npm" />
-    </td>
+    <td><img height="40" src="./assets/tech-tools.svg" alt="Git, GitHub, Postman, VS Code, npm" title="Git, GitHub, Postman, VS Code, npm" /></td>
   </tr>
 </table>
 
@@ -140,19 +106,23 @@
 <table align="center">
   <tr>
     <td align="center" width="170">
-      <a href="https://www.linkedin.com/in/aditya-vc"><img height="40" src="https://skillicons.dev/icons?i=linkedin" alt="LinkedIn" /></a>
+      <a href="https://the-avc.github.io"><img height="40" src="./assets/icon-portfolio.svg" alt="Portfolio" /></a>
+      <br /><b>Portfolio</b><br /><sub>the-avc.github.io</sub>
+    </td>
+    <td align="center" width="170">
+      <a href="https://www.linkedin.com/in/aditya-vc"><img height="40" src="./assets/icon-linkedin.svg" alt="LinkedIn" /></a>
       <br /><b>LinkedIn</b><br /><sub>aditya-vc</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://leetcode.com/u/the_avc/"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/leet-code.svg" alt="LeetCode" /></a>
+      <a href="https://leetcode.com/u/the_avc/"><img height="40" src="./assets/icon-leetcode.svg" alt="LeetCode" /></a>
       <br /><b>LeetCode</b><br /><sub>the_avc</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://codeforces.com/profile/the_AVC"><img height="40" src="https://raw.githubusercontent.com/rahuldkjain/github-profile-readme-generator/master/src/images/icons/Social/codeforces.svg" alt="Codeforces" /></a>
+      <a href="https://codeforces.com/profile/the_AVC"><img height="40" src="./assets/icon-codeforces.svg" alt="Codeforces" /></a>
       <br /><b>Codeforces</b><br /><sub>the_AVC</sub>
     </td>
     <td align="center" width="170">
-      <a href="https://github.com/the-avc"><img height="40" src="https://skillicons.dev/icons?i=github" alt="GitHub" /></a>
+      <a href="https://github.com/the-avc"><img height="40" src="./assets/icon-github.svg" alt="GitHub" /></a>
       <br /><b>GitHub</b><br /><sub>the-avc</sub>
     </td>
   </tr>
