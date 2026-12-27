@@ -1,8 +1,8 @@
 <!--
   EDITING GUIDE
   • This file is plain text: edit any wording, section or link here directly.
-  • Images in ./assets are generated. Their text (role, taglines, profiles, featured
-    projects, galaxy labels) lives in profile.json; numbers and the avatar come live
+  • Images in ./assets are generated. Their text (role, taglines, profiles, tech
+    stack, galaxy labels) lives in profile.json; numbers and the avatar come live
     from GitHub. A GitHub Action rebuilds them daily and whenever profile.json changes.
 -->
 <div align="center">
@@ -26,15 +26,6 @@
     <img src="./assets/galaxy.svg" width="100%" alt="Galaxy map of Aditya's repositories" />
   </a>
 </p>
-
----
-
-<p><b>✦ BRIGHTEST STARS</b><br /><sub>what I'm building &amp; shipping</sub></p>
-
-<p align="center">
-  <img src="./assets/projects.svg" width="100%" alt="Featured projects: ThreatScope, Chatspace, Blogspace" />
-</p>
-
 
 ---
 

@@ -1,4 +1,4 @@
-# Rebuilds the profile SVGs (header avatar & stats, repo galaxy, projects) from live GitHub data.
+# Rebuilds the profile SVGs (header avatar & stats, repo galaxy, tech stack) from live GitHub data.
 # Runs every day at 5:00 AM India time, whenever profile.json or scripts/ change on main,
 # and on demand from the Actions tab ("Run workflow").
 # GitHub may start scheduled runs late (or rarely skip one) when busy; "Run workflow" always works instantly.

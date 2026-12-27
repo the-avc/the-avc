@@ -3,7 +3,7 @@
     python scripts/build_svgs.py            # fetch fresh data (uses ~20 API calls)
     python scripts/build_svgs.py --cached   # reuse cached API responses
 
-All text you may want to change (role, taglines, profiles, featured projects...)
+All text you may want to change (role, taglines, profiles, tech stack...)
 lives in profile.json at the repo root, so you never need to edit this file.
 Numbers (repos, languages, contributions, followers) and the avatar come live
 from GitHub. The GitHub Action in .github/workflows reruns this daily.
@@ -44,7 +44,6 @@ PROFILES = CFG.get("profiles", [])
 PORTFOLIO = CFG.get("portfolio") or {}  # highlighted button in the header (remove its "url" to hide)
 TECH = CFG.get("tech_stack", {})  # row name -> skillicons.dev ids, one image per row
 DISPLAY = CFG.get("short_names", {})
-PROJECTS = [(p["repo"], p["description"], p.get("live")) for p in CFG.get("featured_projects", [])]
 COUNT_FORKS = CFG.get("count_forks", False)  # header repo count: true = all public repos incl. forks
 GALAXY_SECONDS = CFG.get("galaxy_seconds_per_turn", 100)
 GALAXY_LABELS = CFG.get("galaxy_labels", [])
@@ -557,117 +556,6 @@ def galaxy(data):
 ''')
 
 
-# ----------------------------------------------------------------------------- projects.list
-def ago(iso):
-    days = (dt.date.today() - dt.date.fromisoformat(iso[:10])).days
-    if days < 1:
-        return "today"
-    if days < 14:
-        return f"{days}d ago"
-    if days < 60:
-        return f"{days // 7}w ago"
-    return f"{days // 30}mo ago"
-
-
-def wrap(text, width, lines):
-    words, out, cur = text.split(), [], ""
-    for w in words:
-        if len(cur) + len(w) + (1 if cur else 0) <= width:
-            cur = f"{cur} {w}".strip()
-        else:
-            out.append(cur)
-            cur = w
-    out.append(cur)
-    if len(out) > lines:
-        out = out[:lines]
-        out[-1] = out[-1][: width - 1].rstrip() + "…"
-    return out
-
-
-def projects(data):
-    by_name = {r["name"]: r for r in data["repos"]}
-    rows = [(by_name[n], d, live) for n, d, live in PROJECTS if n in by_name][:3]
-    W, pad, gap, top, ch = 1000, 36, 20, 92, 176
-    cw = (W - 2 * pad - gap * (len(rows) - 1)) / max(1, len(rows))
-    H = top + ch + 34
-    cards = []
-    for i, (r, desc, live) in enumerate(rows):
-        x, y = pad + i * (cw + gap), top
-        code = data["per_repo"].get(r["name"], {})
-        share = round(100 * max(code.values()) / sum(code.values())) if code else 100
-        col = LANG_COLORS.get(r["language"], PERI)
-        circ = 2 * math.pi * 26
-        full = r["name"] if len(r["name"]) <= 38 else r["name"][:37] + "…"
-        title = short(r["name"])
-        lines = wrap(desc, 31, 2)
-        lang = r["language"] or "Code"
-        pill_w = len(lang) * 6.4 + 22
-        status = ('<circle class="pulse" cx="{0}" cy="{1}" r="4" fill="#3fb950"/>'.format(x + cw - 18, y + 15) if live
-                  else '<circle cx="{0}" cy="{1}" r="4" fill="{2}"/>'.format(x + cw - 18, y + 15, PERI))
-        cards.append(f'''<g class="card" style="animation-delay:{.2 + i * .15:.2f}s">
-      <rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="{ch}" rx="12" fill="#0b0e26" fill-opacity=".82" stroke="#4b52a8" stroke-opacity=".75"/>
-      <path d="M{x:.1f} {y + 30}H{x + cw:.1f}" stroke="#4b52a8" stroke-opacity=".6"/>
-      <text x="{x + 16:.1f}" y="{y + 19}" class="tab">• {escape(full)}</text>
-      {status}
-      <text x="{x + 16:.1f}" y="{y + 60}" class="title">{escape(title)}<tspan class="cur"> _</tspan></text>
-      {"".join(f'<text x="{x + 16:.1f}" y="{y + 82 + j * 17}" class="desc">{escape(l)}</text>' for j, l in enumerate(lines))}
-      <circle cx="{x + cw - 46:.1f}" cy="{y + 92}" r="26" fill="none" stroke="#252a5c" stroke-width="7"/>
-      <circle class="ring" cx="{x + cw - 46:.1f}" cy="{y + 92}" r="26" fill="none" stroke="{col}" stroke-width="7"
-        stroke-dasharray="{circ * share / 100:.1f} {circ:.1f}" transform="rotate(-90 {x + cw - 46:.1f} {y + 92})"/>
-      <text x="{x + cw - 46:.1f}" y="{y + 96}" text-anchor="middle" class="pct">{share}%</text>
-      <rect x="{x + 16:.1f}" y="{y + 118}" width="{pill_w:.1f}" height="20" rx="10" fill="#1a1f4d" stroke="#4b52a8"/>
-      <text x="{x + 16 + pill_w / 2:.1f}" y="{y + 132}" text-anchor="middle" class="pill">{escape(lang)}</text>
-      <text x="{x + 16:.1f}" y="{y + 160}" class="meta">updated {ago(r["pushed_at"])}</text>
-      <text x="{x + cw - 16:.1f}" y="{y + 160}" text-anchor="end" class="{"live" if live else "code"}">{"● LIVE" if live else "SOURCE"}</text>
-    </g>''')
-
-    write("projects.svg", f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="100%">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0e26"/><stop offset="1" stop-color="#090a1c"/></linearGradient>
-    <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7c3aed" stop-opacity=".40"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
-    <radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#db2777" stop-opacity=".25"/><stop offset="1" stop-color="#db2777" stop-opacity="0"/></radialGradient>
-    <radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#14b8a6" stop-opacity=".22"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></radialGradient>
-    <clipPath id="panel"><rect width="{W}" height="{H}" rx="18"/></clipPath>
-  </defs>
-  <style>
-    .k {{ font-family: {MONO}; font-size: 12px; letter-spacing: 3px; fill: {PERI}; }}
-    .cmd {{ font-family: {MONO}; font-size: 12px; fill: #8a94c4; }}
-    .tab {{ font-family: {MONO}; font-size: 10.5px; fill: #a9b6ff; }}
-    .title {{ font-family: {MONO}; font-size: 15px; font-weight: 700; fill: #fff; }}
-    .desc {{ font-family: {MONO}; font-size: 11px; fill: #a3acd6; }}
-    .pct {{ font-family: {MONO}; font-size: 11px; font-weight: 700; fill: #fff; }}
-    .pill {{ font-family: {MONO}; font-size: 10px; fill: #c9d0f5; }}
-    .meta {{ font-family: {MONO}; font-size: 11px; fill: #8a94c4; }}
-    .live {{ font-family: {MONO}; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; fill: #3fb950; }}
-    .code {{ font-family: {MONO}; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; fill: {PERI}; }}
-    .card {{ opacity: 0; animation: in .8s ease-out forwards; }}
-    @keyframes in {{ from {{ opacity: 0; transform: translateY(10px); }} to {{ opacity: 1; transform: none; }} }}
-    .ring {{ animation: ring 1.6s .5s ease-out both; }}
-    @keyframes ring {{ from {{ stroke-dasharray: 0 200; }} }}
-    .cur {{ fill: {PERI}; animation: blink 1s steps(1) infinite; }}
-    @keyframes blink {{ 50% {{ opacity: 0; }} }}
-    .pulse {{ animation: p 1.6s ease-in-out infinite; }}
-    @keyframes p {{ 50% {{ opacity: .3; }} }}
-    .a {{ animation: drift 16s ease-in-out infinite; }}
-    .b {{ animation: drift 22s ease-in-out infinite reverse; }}
-    @keyframes drift {{ 50% {{ transform: translate(60px, 24px); }} }}
-  </style>
-  <g clip-path="url(#panel)">
-    <rect width="{W}" height="{H}" fill="url(#bg)"/>
-    <ellipse class="a" cx="560" cy="40" rx="300" ry="140" fill="url(#g1)"/>
-    <ellipse class="b" cx="900" cy="{H - 30}" rx="260" ry="140" fill="url(#g2)"/>
-    <ellipse class="a" cx="300" cy="{H}" rx="300" ry="120" fill="url(#g3)"/>
-    <text x="{pad}" y="50" class="k">PROJECTS.LIST</text>
-    <text x="{pad + 160}" y="50" class="cmd">./projects.sh --featured</text>
-    <text x="{W - pad}" y="50" text-anchor="end" class="cmd">{len(rows)} projects</text>
-    <path d="M{pad} 66H{W - pad}" stroke="#4b52a8" stroke-opacity=".7"/>
-    {"".join(cards)}
-  </g>
-  <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="18" fill="none" stroke="#4b52a8" stroke-opacity=".8"/>
-</svg>
-''')
-
-
 # ----------------------------------------------------------------------------- typing tagline
 def tagline():
     w, cw, hold, step = 440, 8, 1.2, 0.065
@@ -744,7 +632,6 @@ if __name__ == "__main__":
     data = collect()
     header(data)
     galaxy(data)
-    projects(data)
     tagline()
     footer()
     tech_stack()

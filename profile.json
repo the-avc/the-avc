@@ -59,23 +59,6 @@
       "icon": "https://skillicons.dev/icons?i=github"
     }
   ],
-  "featured_projects": [
-    {
-      "repo": "ThreatScope",
-      "description": "3D globe of Cloudflare Radar's DDoS attack data, tracing origin to target across L3 and L7.",
-      "live": "https://threat-scope-seven.vercel.app"
-    },
-    {
-      "repo": "Chatspace-mern-website-avc",
-      "description": "Real-time chat with image messages, profiles, admin uploads and built-in AI.",
-      "live": "https://chatspace-avc.vercel.app"
-    },
-    {
-      "repo": "Blogspace-mern-website-avc",
-      "description": "Modern MERN blogging platform with a rich editor, auth, theme support and a responsive Tailwind UI.",
-      "live": "https://blogspace-mern-website-frontend.onrender.com"
-    }
-  ],
   "galaxy_labels": [
     "Blogspace-mern-website-avc",
     "Chatspace-mern-website-avc",
