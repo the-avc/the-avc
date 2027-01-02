@@ -7,7 +7,7 @@
 -->
 <div align="center">
   <!-- PORTFOLIO LINK: also update it in "FIND ME ON" below and in profile.json -->
-  <a href="https://adityavc.vercel.app"><img src="./assets/header-identity.svg" width="100%" alt="Hello, world. I'm Aditya Vikram Chaudhary. Visit my portfolio" /></a>
+  <a href="https://adityavc.is-a.dev"><img src="./assets/header-identity.svg" width="100%" alt="Hello, world. I'm Aditya Vikram Chaudhary. Visit my portfolio" /></a>
   <br /><br />
 
   <img src="./assets/typing-tagline.svg" width="440" alt="Running to stay a hero..." />
@@ -97,8 +97,8 @@
 <table align="center">
   <tr>
     <td align="center" width="170">
-      <a href="https://adityavc.vercel.app"><img height="40" src="./assets/icon-portfolio.svg" alt="Portfolio" /></a>
-      <br /><b>Portfolio</b><br /><sub>adityavc.vercel.app</sub>
+      <a href="https://adityavc.is-a.dev"><img height="40" src="./assets/icon-portfolio.svg" alt="Portfolio" /></a>
+      <br /><b>Portfolio</b><br /><sub>adityavc.is-a.dev</sub>
     </td>
     <td align="center" width="170">
       <a href="https://www.linkedin.com/in/aditya-vc"><img height="40" src="./assets/icon-linkedin.svg" alt="LinkedIn" /></a>
